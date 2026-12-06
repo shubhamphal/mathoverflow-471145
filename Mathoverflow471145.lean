@@ -403,9 +403,9 @@ private abbrev c1_5 := boxL2_norm_sq
 private lemma memLp_bdd_mul_box {m g : ℝ × ℝ → ℂ} (hm : AEStronglyMeasurable m boxMeas)
  (hg : MemLp g 2 boxMeas) (C : ℝ) (hC0 : 0 ≤ C) (hC : ∀ᵐ p ∂boxMeas, ‖m p‖ ≤ C) :
  MemLp (fun p => m p * g p) 2 boxMeas :=
- ⟨hm.mul hg.aestronglyMeasurable, lt_of_le_of_lt (eLpNorm_mono_ae (hC.mono fun _ h => by
+ lt_of_le_of_lt (eLpNorm_mono_ae (hm.mul hg.aestronglyMeasurable) (hC.mono fun _ h => by
   rw [norm_mul, norm_of_nonneg (mul_nonneg hC0 (c1_aw _))]
-  exact c1_L h (c1_aw _))) (hg.norm.const_mul C).eLpNorm_lt_top⟩
+  exact c1_L h (c1_aw _))) (hg.norm.const_mul C).eLpNorm_lt_top
 private lemma iUnion_int_Ico : (⋃ k : ℤ, Set.Ico (k : ℝ) ((k : ℝ) + 1)) = univ := by
  ext x
  simp only [mem_iUnion, Set.mem_Ico, Set.mem_univ, iff_true]
@@ -676,7 +676,7 @@ private lemma flipUnit_mp : MeasurePreserving (fun θ : ℝ => 1 - θ) unitMeas 
  ⟨by fun_prop, Measure.ext fun s hs => by
   rw [map_apply (by fun_prop) hs, Measure.restrict_apply (hs.preimage (by fun_prop)),
     Measure.restrict_apply hs,
-   measure_congr (EventuallyEq.rfl.inter Ico_ae_eq_Ioc),
+   measure_congr (Filter.EventuallyEq.set_iff.mpr (Ico_ae_eq_Ioc.set_iff.mono fun _ h => and_congr_right fun _ => h)),
    show (1 - ·) ⁻¹' s ∩ Set.Ioc (0 : ℝ) 1 = (1 - ·) ⁻¹' (s ∩ unitIco) by
     ext t; simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_Ioc, Set.mem_Ico]
     exact ⟨fun ⟨a, b, c⟩ => ⟨a, by linarith, by linarith⟩,
@@ -1393,11 +1393,10 @@ private lemma genL2_cut_approx {Φ : ℕ → ℝ → ℂ} (Fc : ∀ N, Continuou
  rcases hA k with ⟨Am, As, Af, Aw, hAb, At⟩
  set S : Set (ℝ × ℝ) := {p | p.2 ∈ A k ∧ ‖zak f p‖ ≤ k}
  set Fk := S.indicator (zak f : ℝ × ℝ → ℂ)
- have Fm : MemLp Fk 2 boxMeas := ⟨(c1_ac (zak f)).indicator₀
+ have Fm : MemLp Fk 2 boxMeas := lt_of_le_of_lt (eLpNorm_mono ((c1_ac (zak f)).indicator₀
   ((Am.preimage measurable_snd).nullMeasurableSet.inter
-   (nullMeasurableSet_le (c1_ac (zak f)).aemeasurable.norm aemeasurable_const)),
-  lt_of_le_of_lt (eLpNorm_mono fun p => by by_cases h : p ∈ S <;> simp [Fk, h])
-   (Lp.memLp (zak f)).eLpNorm_lt_top⟩
+   (nullMeasurableSet_le (c1_ac (zak f)).aemeasurable.norm aemeasurable_const)))
+  fun p => by by_cases h : p ∈ S <;> simp [Fk, h]) (Lp.memLp (zak f)).eLpNorm_lt_top
  have Fs : ∀ᵐ p ∂boxMeas, Fk (p.1, 1 - p.2) = star (Fk p) := (zak_conjSym f).mono fun p hp => by
   have hi : (p.1, 1 - p.2) ∈ S ↔ p ∈ S := by
    change 1 - p.2 ∈ A k ∧ ‖zak f (p.1, 1 - p.2)‖ ≤ k ↔ p.2 ∈ A k ∧ ‖zak f p‖ ≤ k
@@ -1660,9 +1659,9 @@ private lemma uniform_multiplier_bound {E : Set ℝ} (Em : MeasurableSet E)
   fun hs t => ⟨fun h => by simpa using hs _ h, hs t⟩
  have mm : ∀ N v, MemLp (fun t => E.indicator (ψ N) t * (sf v t : ℂ)) 2 unitMeas := fun N v => by
   rcases pb N with ⟨B, B0, hB⟩
-  refine ⟨((pm N).indicator Em).aestronglyMeasurable.mul
-   (c1_Z.comp_memLp' (fm v)).aestronglyMeasurable,
-   lt_of_le_of_lt (eLpNorm_mono fun t => ?_) ((fm v).norm.const_mul B).eLpNorm_lt_top⟩
+  refine lt_of_le_of_lt (eLpNorm_mono (((pm N).indicator Em).aestronglyMeasurable.mul
+   (c1_Z.comp_memLp' (fm v)).aestronglyMeasurable) fun t => ?_)
+   ((fm v).norm.const_mul B).eLpNorm_lt_top
   rw [norm_mul, c1_3, norm_mul, norm_of_nonneg B0, norm_norm]
   refine c1_L ?_ (c1_aw _)
   by_cases h : t ∈ E
@@ -2655,11 +2654,11 @@ private lemma c2_wm {F : ℕ → ℝ → ℂ} (hFc : ∀ N, Continuous (F N)) (h
      (Ioo_subset_Icc_self (hEu ht))).trans (le_max_left _ _))⟩)
   (fun h hm ho he => by
    let h0 t := h t * (1 + d t)⁻¹
-   rcases exists_zak_real_fiber h0 ⟨hm.aestronglyMeasurable.mul (measurable_const.add
-    hd).inv.aestronglyMeasurable, (eLpNorm_mono fun t => by
+   rcases exists_zak_real_fiber h0 ((eLpNorm_mono (hm.aestronglyMeasurable.mul (measurable_const.add
+    hd).inv.aestronglyMeasurable) fun t => by
      dsimp only [h0]; rw [norm_eq_abs, norm_eq_abs, abs_mul, abs_of_pos (inv_pos.mpr (hp t)), ←
       div_eq_mul_inv]; exact div_le_self (abs_nonneg _) (by linarith [hd0 t])).trans_lt
-      hm.eLpNorm_lt_top⟩ (c2_ev fun t => by
+      hm.eLpNorm_lt_top) (c2_ev fun t => by
      by_cases ht : t ∈ E
      · simp [h0, he t, hds t ht]
      · simp [h0, ho t ht, ho (1 - t) fun q => ht (by simpa using hEf (1 - t) q)]) with ⟨f, hf, _⟩
@@ -6846,7 +6845,7 @@ private lemma c4_sz (k : ℤ) (h : RealL2) :
     exact congrArg (‖·‖ ^ 2) ((integral_congr_ae (hu.mono fun _ e => by rw [e, sub_mul])).trans
      ((integral_sub i1 i2).trans (by rw [hkU]))).symm)]
   refine le_trans (integral_mono_ae ((memLp_two_iff_integrable_sq_norm
-   (memLp_fourierSliceC k D).1).mp (memLp_fourierSliceC k D))
+   (memLp_fourierSliceC k D).aestronglyMeasurable).mp (memLp_fourierSliceC k D))
    hi2.integral_prod_left (fourierSliceC_norm_sq_le k D)) ?_
   rw [← integral_prod _ hi2, ← boxMeas_eq_prod, ← boxL2_norm_sq]
  have hmi := ((memLp_fourierSliceC k (zak h)).sub (Complex.ofRealCLM.comp_memLp'
@@ -7091,7 +7090,7 @@ private lemma c4_tv {a : ℕ → ℝ} (ha0 : ∀ n, 1 ≤ n → 0 ≤ a n)
    _ = ∑ j ∈ range M, 1 / sb j := by
     rw [hvp M, sum_biUnion (hvw M)]; refine sum_congr rfl fun j _ => ?_
     have he : ∑ n ∈ Icc (ns j + 1) (ns (j + 1)), v n ^ 2 = sb j / sb j ^ 2 := by
-     dsimp only [sb]; rw [sum_div]; exact sum_congr rfl fun n hn => by
+     rw [show sb j / sb j ^ 2 = (∑ n ∈ Icc (ns j + 1) (ns (j + 1)), a n ^ 2) / sb j ^ 2 from rfl, Finset.sum_div]; exact sum_congr rfl fun n hn => by
       rw [hve j n (by have := (mem_Icc.mp hn).1; omega) (mem_Icc.mp hn).2, div_pow]
     have := (hsp j).ne'; rw [he]; field_simp
    _ ≤ ∑ j ∈ range M, ((1 : ℝ) / 2) ^ j := sum_le_sum fun j _ => by
@@ -7104,7 +7103,7 @@ private lemma c4_tv {a : ℕ → ℝ} (ha0 : ∀ n, 1 ≤ n → 0 ≤ a n)
   have h1 : (J : ℝ) = ∑ m ∈ range (ns J), a (m + 1) * v (m + 1) := by
    rw [← c4_rg (fun n => a n * v n), hvp J, sum_biUnion (hvw J),
     sum_congr rfl (g := fun _ => (1 : ℝ)) fun j _ => by
-     rw [← div_self (hsp j).ne']; dsimp only [sb]; rw [sum_div]
+     rw [← div_self (hsp j).ne', show sb j / sb j = (∑ n ∈ Icc (ns j + 1) (ns (j + 1)), a n ^ 2) / sb j from rfl, Finset.sum_div]
      exact sum_congr rfl fun n hn => by
       rw [hve j n (by have := (mem_Icc.mp hn).1; omega) (mem_Icc.mp hn).2]; ring,
     sum_const, card_range, nsmul_eq_mul, mul_one]

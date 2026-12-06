@@ -676,7 +676,7 @@ private lemma flipUnit_mp : MeasurePreserving (fun θ : ℝ => 1 - θ) unitMeas 
  ⟨by fun_prop, Measure.ext fun s hs => by
   rw [map_apply (by fun_prop) hs, Measure.restrict_apply (hs.preimage (by fun_prop)),
     Measure.restrict_apply hs,
-   measure_congr (Filter.EventuallyEq.set_iff.mpr (Ico_ae_eq_Ioc.set_iff.mono fun _ h => and_congr_right fun _ => h)),
+   measure_congr (Ico_ae_eq_Ioc.mono fun _ (h : _ = _) => congrArg (_ ∧ ·) h),
    show (1 - ·) ⁻¹' s ∩ Set.Ioc (0 : ℝ) 1 = (1 - ·) ⁻¹' (s ∩ unitIco) by
     ext t; simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_Ioc, Set.mem_Ico]
     exact ⟨fun ⟨a, b, c⟩ => ⟨a, by linarith, by linarith⟩,
@@ -2656,7 +2656,7 @@ private lemma c2_wm {F : ℕ → ℝ → ℂ} (hFc : ∀ N, Continuous (F N)) (h
    let h0 t := h t * (1 + d t)⁻¹
    rcases exists_zak_real_fiber h0 ((eLpNorm_mono (hm.aestronglyMeasurable.mul (measurable_const.add
     hd).inv.aestronglyMeasurable) fun t => by
-     dsimp only [h0]; rw [norm_eq_abs, norm_eq_abs, abs_mul, abs_of_pos (inv_pos.mpr (hp t)), ←
+     rw [norm_eq_abs, norm_eq_abs, abs_mul, abs_of_pos (inv_pos.mpr (hp t)), ←
       div_eq_mul_inv]; exact div_le_self (abs_nonneg _) (by linarith [hd0 t])).trans_lt
       hm.eLpNorm_lt_top) (c2_ev fun t => by
      by_cases ht : t ∈ E

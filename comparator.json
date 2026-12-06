@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow471145.operatorGraph_symmetric_and_closable",
+    "Mathoverflow471145.localL2Symbol_and_density",
+    "Mathoverflow471145.bounded_everywhere_and_closure_iff",
+    "Mathoverflow471145.operatorGraph_isClosed_iff",
+    "Mathoverflow471145.operatorKernel_isClosed_iff",
+    "Mathoverflow471145.sep_and_oneSided_isClosed_iff",
+    "Mathoverflow471145.convexNullSeq_closed_iff",
+    "Mathoverflow471145.convexNullSeq_oneSided_isClosed",
+    "Mathoverflow471145.powerSeq_classification",
+    "Mathoverflow471145.invLogPowSeq_counterexample",
+    "Mathoverflow471145.mathoverflow_471145",
+    "Mathoverflow471145.exists_dense_nonL2_nonClosed_kernel",
+    "Mathoverflow471145.sepSplitSeq_separates_sym_and_sep",
+    "Mathoverflow471145.fejerBoundedClosureSeq_properties",
+    "Mathoverflow471145.absOperatorGraph_l2_dichotomy",
+    "Mathoverflow471145.normAbsDomain_dichotomy"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

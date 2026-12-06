@@ -1,0 +1,1143 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{enumitem}
+\usepackage{array,longtable}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandecl}[1]{{\small\texttt{#1}}}
+
+\title[Closedness of Unbounded Shift-Averaging Operators]{Closedness Criteria and Counterexamples for Unbounded Shift-Averaging Operators on $L^2(\mathbb{R})$}
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+\subjclass[2020]{Primary 47B38, 42A20; Secondary 47A05, 42A32}
+\keywords{Unbounded shift-averaging operator, closed operator, Zak transform, trigonometric series, convex null sequence, slowly varying sequence}
+
+\begin{document}
+
+\begin{abstract}
+Given a real sequence $a = (a_n)_{n \ge 1}$ and a real-valued $f \in L^2(\mathbb{R})$, define
+$(S_N(a) f)(x) = \sum_{n=1}^N a_n (f(x+n) + f(x-n))$ and let $A_a$ be the linear operator defined
+by $A_a f = \lim_{N \to \infty} S_N(a) f$ on the domain $\mathcal{D}(A_a)$ of all
+$f \in L^2(\mathbb{R})$ whose symmetric partial sums converge in $L^2(\mathbb{R})$. Using unitary
+periodization on $[0,1)^2$, this paper characterizes density of $\mathcal{D}(A_a)$, boundedness of
+$A_a$ and of its closure, and closedness of both $A_a$ and $\ker(A_a)$ in terms of the maximal
+local-$L^2$ limit set $\Omega(a) \subseteq [0,1)$, the cosine symbol $s(\theta)$, and the maximal
+multiplier $S_*(a,\theta) = \sup_{N \ge 0} |2 \sum_{n=1}^N a_n \cos(2\pi n \theta)|$. Specifically,
+$A_a$ is always symmetric and closable, $A_a$ is closed if and only if
+$S_*(a,\theta) \le C (1 + |s(\theta)|)$ almost everywhere on $\Omega(a)$, and $\ker(A_a)$ is closed
+if and only if $S_*(a,\cdot)$ is essentially bounded on $\{\theta \in \Omega(a) : s(\theta) = 0\}$.
+Analogous criteria hold for the separate-sum operator $A_a^{\mathrm{sep}}$ and the one-sided shift
+series $A_a^{\pm}$ via $E_*(a,\theta) = \sup_{N \ge 0} |\sum_{n=1}^N a_n e^{2\pi i n \theta}|$. For
+every convex sequence $a_n \downarrow 0$, both $A_a$ and $A_a^{\mathrm{sep}}$ are closed if and
+only if $M a_{M+1} \le K (1 + \sum_{n=1}^M a_n - M a_{M+1})$ for all $M \ge 1$, whereas $A_a^{+}$
+and $A_a^{-}$ are always closed. Consequently, every power sequence $a_n = n^{-\alpha}$
+($\alpha > 0$) gives closed $A_a$ and $A_a^{\mathrm{sep}}$ (unbounded for $0 < \alpha \le 1/2$),
+while every logarithmic sequence $a_n = (\log(n+2))^{-\beta}$ ($\beta > 0$) lies outside $\ell^2$,
+has dense domains $\mathcal{D}(A_a)$ and $\mathcal{D}_{\mathrm{sep}}(A_a)$, and has closed kernels
+$\ker(A_a)$ and $\ker(A_a^{\mathrm{sep}})$ and closed one-sided operators $A_a^{\pm}$, yet yields
+non-closed $A_a$ and non-closed $A_a^{\mathrm{sep}}$. Thus closedness of $\ker(A_a)$ does not imply
+closedness of $A_a$. Four companion results establish the existence of a dense non-$\ell^2$ example
+with non-closed kernel, a non-$\ell^2$ sequence separating closedness of $A_a$ from closedness of
+$A_a^{\mathrm{sep}}$, a sequence in $\ell^2 \setminus \ell^1$ with bounded closure and non-closed
+graph, and sharp $\ell^2$ and $\ell^1$ dichotomies for the pointwise and norm absolute domains.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Problem statement and domain conventions}
+
+On May 13, 2024, H A Helfgott posed MathOverflow question 471145 \cite{ref5}: given a real sequence
+$a = (a_n)_{n \ge 1}$ not lying in $\ell^1$ (or even outside $\ell^2$), consider the formal
+two-sided integer-shift averaging operator
+\begin{equation*}
+(A_a f)(x) = \sum_{n=1}^{\infty} a_n f(x+n) + \sum_{n=1}^{\infty} a_n f(x-n) \tag{1}
+\end{equation*}
+
+as an unbounded linear operator on the real Hilbert space $L^2(\mathbb{R})$ equipped with Lebesgue
+measure. The problem asks for a simple necessary and sufficient criterion for $A_a$ to be closed,
+for a criterion for $\ker(A_a)$ to be closed, and specifically whether closedness of $\ker(A_a)$
+implies closedness of $A_a$ in this regime. (In the closing two sentences of \cite{ref5}, the letter $f$ is
+written where the operator $A$ is intended.)
+
+As emphasized in the comment discussion on \cite{ref5} by MaoWao, H A Helfgott, Giorgio Metafune, Christian
+Remling, and Mateusz Wasilewski, specifying the domain of definition is essential: the maximal
+Fourier multiplication operator associated with a measurable symbol is always closed, whereas an
+operator defined by convergence of the series (1) on $L^2(\mathbb{R})$ need not exhaust its graph
+closure. Writing $(U_k f)(x) = f(x+k)$ ($k \in \mathbb{Z}$) for the isometric integer-shift
+operators on $L^2(\mathbb{R})$, define for every integer $N \ge 0$ the partial-sum operators
+\begin{equation*}
+L_N(a) f = \sum_{n=1}^{N} a_n U_n f, \qquad
+R_N(a) f = \sum_{n=1}^{N} a_n U_{-n} f, \qquad
+S_N(a) f = \sum_{n=1}^{N} a_n (U_n f + U_{-n} f). \tag{2}
+\end{equation*}
+
+Four natural domains arise directly from (1), (2), and the comments on \cite{ref5}:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item The symmetric partial-sum domain (formulated explicitly by Giorgio Metafune in \cite{ref5}), with graph $\mathcal{G}(A_a) = \{(f,g) \in L^2(\mathbb{R})^2 : S_N(a) f \to g \text{ in } L^2(\mathbb{R})\}$, domain $\mathcal{D}(A_a) = \{f : \exists g,\ (f,g) \in \mathcal{G}(A_a)\}$, and kernel $\ker(A_a) = \{f : (f,0) \in \mathcal{G}(A_a)\}$.
+\item The separate-sum domain (corresponding to independent convergence of the two series in (1)), with graph $\mathcal{G}(A_a^{\mathrm{sep}}) = \{(f,g) : \exists g_1, g_2 \in L^2(\mathbb{R}),\ L_N(a) f \to g_1,\ R_N(a) f \to g_2,\ g = g_1 + g_2\}$, domain $\mathcal{D}_{\mathrm{sep}}(A_a)$, kernel $\ker(A_a^{\mathrm{sep}}) = \{f : (f,0) \in \mathcal{G}(A_a^{\mathrm{sep}})\}$, and one-sided graphs $\mathcal{G}(A_a^{+}) = \{(f,g) : L_N(a) f \to g\}$ and $\mathcal{G}(A_a^{-}) = \{(f,g) : R_N(a) f \to g\}$.
+\item The pointwise-almost-everywhere absolute convergence domain $\mathcal{D}_{\mathrm{abs}}(A_a)$, with graph $\mathcal{G}(A_a^{\mathrm{abs}})$ consisting of all $(f,g) \in L^2(\mathbb{R})^2$ such that $\sum_{n=1}^{\infty} |a_n| (|f(x+n)| + |f(x-n)|) < \infty$ and $g(x) = \sum_{n=1}^{\infty} a_n (f(x+n) + f(x-n))$ for almost every $x \in \mathbb{R}$.
+\item The $L^2(\mathbb{R})$-norm absolute convergence domain (raised by MaoWao and noted as natural by H A Helfgott in \cite{ref5}), given by the set $\mathcal{D}_{\mathrm{norm}}(A_a)$ of all $f \in L^2(\mathbb{R})$ satisfying $\sum_{n=1}^{\infty} \Vert a_n U_n f\Vert < \infty$ and $\sum_{n=1}^{\infty} \Vert a_n U_{-n} f\Vert < \infty$, where $\Vert \cdot\Vert $ denotes the $L^2(\mathbb{R})$-norm.
+
+\end{enumerate}
+In \cite{ref5}, Christian Remling noted that unboundedness corresponds to $a \notin \ell^2$, and Giorgio
+Metafune pointed out that $A_a$ can remain bounded for sequences in $\ell^2 \setminus \ell^1$. Both
+Giorgio Metafune and Mateusz Wasilewski initially expected $A_a$ to be closed whenever the cosine
+series $2 \sum_{n=1}^{\infty} a_n \cos(n \xi)$ converges almost everywhere, before withdrawing that
+assertion once $\mathcal{D}(A_a)$ was written down: Giorgio Metafune noted that passing from
+partial-sum convergence on $\mathcal{D}(A_a)$ to closedness of the graph is unclear, and Mateusz
+Wasilewski observed that convergence of $S_N(a) f$ on a dense set yields only local convergence in
+measure to an almost everywhere finite multiplier. The theorems below show that this obstruction is
+genuine and admits an exact maximal-multiplier characterization, together with a complete
+coefficient-level solution across all convex null sequences and an explicit negative answer to the
+kernel-implies-closed question of \cite{ref5}.
+
+\subsection{Summary of main results}
+
+For $\theta \in \mathbb{R}$ and $N \ge 0$, define the cosine and exponential partial sums and their
+$[0,\infty]$-valued maximal functions by
+\begin{equation*}
+S_N(a,\theta) = 2 \sum_{n=1}^{N} a_n \cos(2\pi n \theta), \qquad
+S_*(a,\theta) = \sup_{N \ge 0} |S_N(a,\theta)|, \tag{3}
+\end{equation*}
+\begin{equation*}
+E_N(a,\theta) = \sum_{n=1}^{N} a_n e^{2\pi i n \theta}, \qquad
+E_*(a,\theta) = \sup_{N \ge 0} |E_N(a,\theta)|, \tag{4}
+\end{equation*}
+
+so that $S_N(a,\theta) = 2\,\mathrm{Re}\,E_N(a,\theta)$ and $S_*(a,\theta) \le 2 E_*(a,\theta)$.
+Write $|E|$ for the one-dimensional Lebesgue measure of $E \subseteq \mathbb{R}$. A measurable set
+$E \subseteq [0,1)$ is called a local-$L^2$ cosine set for $a$ if there exists a measurable
+function $s_E : \mathbb{R} \to \mathbb{R}$ such that
+$\int_E (S_N(a,\theta) - s_E(\theta))^2\,d\theta \to 0$ as $N \to \infty$. A pair $(\Omega, s)$ is
+called a maximal local-$L^2$ cosine symbol for $a$ if $\Omega \subseteq [0,1)$ and
+$s : \mathbb{R} \to \mathbb{R}$ are measurable, $\Omega = \bigcup_{k=0}^{\infty} E_k$ for
+measurable sets $E_k \subseteq \Omega$ with $\int_{E_k} (S_N(a,\theta) - s(\theta))^2\,d\theta \to
+0$, and $|F \setminus \Omega| = 0$ for every local-$L^2$ cosine set $F$. Maximal separate
+local-$L^2$ symbols $(\Omega_{\mathrm{sep}}, e)$ with $e : \mathbb{R} \to \mathbb{C}$ are defined
+analogously via $\int_{E_k} |E_N(a,\theta) - e(\theta)|^2\,d\theta \to 0$.
+
+\begin{theorem}[General criteria for arbitrary real sequences]
+Let $a = (a_n)_{n \ge 1}$ be any real sequence.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item (Symmetry and closability.) The graph $\mathcal{G}(A_a)$ is a symmetric real-linear subspace of $L^2(\mathbb{R})^2$ containing $\mathcal{G}(A_a^{\mathrm{sep}})$; all four graphs $\mathcal{G}(A_a)$, $\mathcal{G}(A_a^{\mathrm{sep}})$, $\mathcal{G}(A_a^{+})$, and $\mathcal{G}(A_a^{-})$ are closable; and closedness of $\mathcal{G}(A_a)$ (respectively $\mathcal{G}(A_a^{\mathrm{sep}})$) implies closedness of $\ker(A_a)$ (respectively $\ker(A_a^{\mathrm{sep}})$).
+\item (Maximal local-$L^2$ symbol and density.) A maximal local-$L^2$ cosine symbol $(\Omega, s)$ exists and is unique up to Lebesgue null sets. The domain $\mathcal{D}(A_a)$ is dense in $L^2(\mathbb{R})$ if and only if $|[0,1) \setminus \Omega| = 0$. Every sequence $a \in \ell^2$ and every sequence whose pointwise convergence set $\Omega_{\mathrm{pt}}(a)$ satisfies $|[0,1) \setminus \Omega_{\mathrm{pt}}(a)| = 0$ has dense domain $\mathcal{D}(A_a)$. If $a_n \not\to 0$, then $\mathcal{G}(A_a) = \mathcal{G}(A_a^{\mathrm{sep}}) = \{(0,0)\}$, so both graphs are trivially closed while $\mathcal{D}(A_a) = \{0\}$ is not dense.
+\item (Boundedness versus bounded closure.) The graph $\mathcal{G}(A_a)$ is everywhere defined and bounded if and only if $\mathcal{D}(A_a) = L^2(\mathbb{R})$, if and only if $\sup_{N \ge 0,\, \theta \in \mathbb{R}} |S_N(a,\theta)| < \infty$; the sequence $a_n = \sin(n)/n \in \ell^2 \setminus \ell^1$ satisfies this condition. By contrast, $\overline{\mathcal{G}(A_a)}$ is everywhere defined and bounded if and only if $|[0,1) \setminus \Omega| = 0$ and $s \in L^{\infty}(\Omega)$, which implies $a \in \ell^2$. Whenever $a \notin \ell^2$, $\mathcal{D}(A_a)$ is dense, and $\mathcal{G}(A_a)$ is closed, $A_a$ is unbounded on $\mathcal{D}(A_a)$.
+\item (Closedness of $A_a$ and $\ker(A_a)$.) For any maximal local-$L^2$ cosine symbol $(\Omega, s)$,
+\begin{equation*}
+\mathcal{G}(A_a) \text{ is closed} \iff
+\exists C \ge 0,\ S_*(a,\theta) \le C (1 + |s(\theta)|)
+\text{ for a.e. } \theta \in \Omega, \tag{5}
+\end{equation*}
+\end{enumerate}
+\begin{equation*}
+\ker(A_a) \text{ is closed} \iff
+\exists C \ge 0,\ S_*(a,\theta) \le C
+\text{ for a.e. } \theta \in \Omega \text{ with } s(\theta) = 0. \tag{6}
+\end{equation*}
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item (Separate and one-sided closedness.) A maximal separate local-$L^2$ symbol $(\Omega_{\mathrm{sep}}, e)$ exists; $\mathcal{D}_{\mathrm{sep}}(A_a)$ is dense if and only if $|[0,1) \setminus \Omega_{\mathrm{sep}}| = 0$; and
+\begin{equation*}
+\mathcal{G}(A_a^{\mathrm{sep}}) \text{ is closed} \iff
+\exists C \ge 0,\ E_*(a,\theta) \le C (1 + |2\,\mathrm{Re}\,e(\theta)|)
+\text{ for a.e. } \theta \in \Omega_{\mathrm{sep}}, \tag{7}
+\end{equation*}
+\end{enumerate}
+\begin{equation*}
+\ker(A_a^{\mathrm{sep}}) \text{ is closed} \iff
+\exists C \ge 0,\ E_*(a,\theta) \le C
+\text{ for a.e. } \theta \in \Omega_{\mathrm{sep}}
+\text{ with } 2\,\mathrm{Re}\,e(\theta) = 0, \tag{8}
+\end{equation*}
+\begin{equation*}
+\mathcal{G}(A_a^{+}) \text{ is closed} \iff \mathcal{G}(A_a^{-}) \text{ is closed} \iff
+\exists C \ge 0,\ E_*(a,\theta) \le C (1 + |e(\theta)|)
+\text{ for a.e. } \theta \in \Omega_{\mathrm{sep}}. \tag{9}
+\end{equation*}
+
+\end{theorem}
+In (7) and (8), the weight on the right-hand side depends only on $|2\,\mathrm{Re}\,e(\theta)|$
+rather than $|e(\theta)|$, because the graph norm on $\mathcal{G}(A_a^{\mathrm{sep}})$ sees only
+the combined output $g = g_1 + g_2$ with multiplier $\overline{e} + e = 2\,\mathrm{Re}\,e$, whereas
+convergence of $L_N(a) f$ and $R_N(a) f$ requires control of the full exponential maximal function
+$E_*(a,\theta)$. On the one-sided graphs $\mathcal{G}(A_a^{\pm})$, the output norm controls the
+full modulus $|e(\theta)|$, yielding (9).
+
+\begin{theorem}[Sharp Ces\`aro-excess criterion and one-sided closedness for convex null sequences]
+Suppose $a = (a_n)_{n \ge 1}$ is convex and tends to $0$, meaning $a_n \ge a_{n+1}$, $\Delta^2 a_n = a_n - 2 a_{n+1} + a_{n+2} \ge 0$ for all $n \ge 1$, and $\lim_{n \to \infty} a_n = 0$. Define the Ces\`aro excess
+\begin{equation*}
+D_M(a) = \sum_{n=1}^{M} a_n - M a_{M+1} = \sum_{n=1}^{M} n (a_n - a_{n+1}) \ge 0
+\qquad (M \ge 0). \tag{10}
+\end{equation*}
+
+Then $\mathcal{D}(A_a)$ and $\mathcal{D}_{\mathrm{sep}}(A_a)$ are dense in $L^2(\mathbb{R})$, both kernels $\ker(A_a)$ and $\ker(A_a^{\mathrm{sep}})$ are closed, both one-sided graphs $\mathcal{G}(A_a^{+})$ and $\mathcal{G}(A_a^{-})$ are closed unconditionally, and the following four conditions are equivalent:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item $\mathcal{G}(A_a)$ is closed in $L^2(\mathbb{R})^2$.
+\item $\mathcal{G}(A_a^{\mathrm{sep}})$ is closed in $L^2(\mathbb{R})^2$.
+\item There exists $K \ge 0$ such that $M a_{M+1} \le K (1 + D_M(a))$ for every $M \ge 1$.
+\item Either $\sum_{n=1}^{\infty} a_n < \infty$, or there exist $\rho < 1$ and $M_0 \ge 0$ such that $M a_{M+1} \le \rho \sum_{n=1}^{M} a_n$ for all $M \ge M_0$.
+
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Power scale, logarithmic counterexamples, and disproof of \cite{ref5}]
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item For every $\alpha > 0$, the power sequence $a_n = n^{-\alpha}$ is convex null with subunit tail ratio; $\mathcal{D}(A_a)$ and $\mathcal{D}_{\mathrm{sep}}(A_a)$ are dense; all six sets $\mathcal{G}(A_a)$, $\mathcal{G}(A_a^{\mathrm{sep}})$, $\mathcal{G}(A_a^{+})$, $\mathcal{G}(A_a^{-})$, $\ker(A_a)$, and $\ker(A_a^{\mathrm{sep}})$ are closed; $a \in \ell^2$ if and only if $\alpha > 1/2$; and $a \in \ell^1$ if and only if $\mathcal{G}(A_a)$ is everywhere defined and bounded, if and only if $\alpha > 1$.
+\item For every $\beta > 0$, the logarithmic sequence $a_n = (\log(n+2))^{-\beta}$ is convex null, satisfies $a \notin \ell^1$ and $a \notin \ell^2$, has dense domains $\mathcal{D}(A_a)$ and $\mathcal{D}_{\mathrm{sep}}(A_a)$, and has closed $\ker(A_a)$, $\ker(A_a^{\mathrm{sep}})$, $\mathcal{G}(A_a^{+})$, and $\mathcal{G}(A_a^{-})$, yet violates condition (3) of Theorem 1.2 and has neither $\mathcal{G}(A_a)$ nor $\mathcal{G}(A_a^{\mathrm{sep}})$ closed.
+\item In particular, taking $\beta = 1$ ($a_n = 1/\log(n+2)$), there exists a real sequence $a \notin \ell^2$ with $\mathcal{D}(A_a)$ dense in $L^2(\mathbb{R})$ and $\ker(A_a)$ closed such that $\mathcal{G}(A_a)$ is not closed (and simultaneously $\mathcal{D}_{\mathrm{sep}}(A_a)$ is dense and $\ker(A_a^{\mathrm{sep}})$ is closed while $\mathcal{G}(A_a^{\mathrm{sep}})$ is not closed).
+
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Companion separation constructions]
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item (Non-closed kernel outside $\ell^2$.) There exists a real sequence $a \notin \ell^2$ such that $\mathcal{D}(A_a)$ is dense in $L^2(\mathbb{R})$ while both $\ker(A_a)$ and $\mathcal{G}(A_a)$ fail to be closed.
+\item (Separation of $\mathcal{G}(A_a)$ and $\mathcal{G}(A_a^{\mathrm{sep}})$.) Define $a$ for $n \ge 1$ by $a_{4m+1} = 1/(m+1)$, $a_{4m+3} = -1/(m+1)$, $a_{4m+2} = 0$ ($m \ge 0$), and $a_{4m} = (-1)^m m^{-1/2}$ ($m \ge 1$). Then $a \notin \ell^2$, both $\mathcal{D}(A_a)$ and $\mathcal{D}_{\mathrm{sep}}(A_a)$ are dense, and $\mathcal{G}(A_a)$, $\ker(A_a)$, $\ker(A_a^{\mathrm{sep}})$, $\mathcal{G}(A_a^{+})$, and $\mathcal{G}(A_a^{-})$ are all closed, yet $\mathcal{G}(A_a^{\mathrm{sep}})$ is not closed.
+\item (Bounded closure without closedness in $\ell^2 \setminus \ell^1$.) Define
+\begin{equation*}
+a_n = \sum_{k=1}^{n} \frac{1}{k^2} \left(
+  \frac{\mathbf{1}_{[3 \cdot 2^{k^3},\, 4 \cdot 2^{k^3})}(n)}{4 \cdot 2^{k^3} - n}
+  - \frac{\mathbf{1}_{(4 \cdot 2^{k^3},\, 5 \cdot 2^{k^3}]}(n)}{n - 4 \cdot 2^{k^3}}
+\right) \qquad (n \ge 1). \tag{11}
+\end{equation*}
+
+Then $a \in \ell^2 \setminus \ell^1$, $\mathcal{D}(A_a)$ is dense in $L^2(\mathbb{R})$, and
+$\overline{\mathcal{G}(A_a)}$ is everywhere defined and bounded, yet $\mathcal{G}(A_a)$ is
+neither closed nor everywhere defined.
+
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Dichotomies for the pointwise-absolute and norm-absolute domains]
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item For every real sequence $a \in \ell^2$, $\mathcal{G}(A_a^{\mathrm{abs}}) = \overline{\mathcal{G}(A_a)}$, so $\mathcal{G}(A_a^{\mathrm{abs}})$ is closed and $\mathcal{D}_{\mathrm{abs}}(A_a)$ is dense in $L^2(\mathbb{R})$. For every real sequence satisfying $a_n \ge 0$ and $a_{n+1} \le a_n$ for all $n \ge 1$, the graph $\mathcal{G}(A_a^{\mathrm{abs}})$ is closed if and only if $a \in \ell^2$.
+\item For every real sequence $a$, $\mathcal{D}_{\mathrm{norm}}(A_a) \subseteq \mathcal{D}_{\mathrm{sep}}(A_a) \subseteq \mathcal{D}(A_a)$, and $\mathcal{D}_{\mathrm{norm}} (A_a)$ is dense in $L^2(\mathbb{R})$ if and only if $\mathcal{D}_{\mathrm{norm}}(A_a) = L^2(\mathbb{R})$, if and only if $a \in \ell^1$; whenever $a \notin \ell^1$, one has $\mathcal{D}_{\mathrm{norm}}(A_a) = \{0\}$.
+
+\end{enumerate}
+\end{theorem}
+
+\subsection{Relation to classical literature and scope}
+
+The proofs combine classical tools from harmonic analysis and Hilbert-space operator theory in a
+self-contained framework tailored to integer-shift operators on $L^2(\mathbb{R})$. Unitary
+periodization of $L^2(\mathbb{R})$ onto $[0,1)^2$ is the Bloch--Floquet--Zak transform \cite{ref12}, and
+general properties of symmetric and closable operators are treated in Schm\"udgen \cite{ref8}. Passing from
+convergence of operator sequences to maximal bounds is akin to Stein's maximal principle \cite{ref9}; here
+integer translations act fiberwise without ergodicity in the quasimomentum variable $\theta$, which
+yields the strong $L^{\infty}$ multiplier inequalities (5)--(9) directly from the Banach--Steinhaus
+theorem. Formulating Theorem 1.1 on the maximal local-$L^2$ set $\Omega$ avoids any appeal to
+Carleson's theorem on almost everywhere convergence of $L^2$ Fourier series \cite{ref3} (which implies
+$|[0,1) \setminus \Omega_{\mathrm{pt}}(a)| = 0$ for $a \in \ell^2$, in contrast to Kolmogoroff's
+almost everywhere divergent $L^1$ Fourier series \cite{ref7}). Double summation by parts against the
+nonnegative Fej\'er kernel and coupled harmonic wave packets trace back to Fej\'er \cite{ref4}, Young \cite{ref11}, and
+Zygmund \cite{ref13}. In Theorem 1.2, condition (4) matches the index boundary separating Karamata's slowly
+varying sequences from regularly varying sequences of negative index \cite{ref1,ref2,ref6}, without requiring
+regular variation (arbitrary piecewise-linear convex null sequences with lacunary breakpoints are
+included); see also Tikhonov \cite{ref10} for general monotone trigonometric series. Credit is due to
+H A Helfgott \cite{ref5} for posing the problem and to MaoWao, Giorgio Metafune, Christian Remling, and
+Mateusz Wasilewski for the domain and Fourier observations in \cite{ref5}.
+
+Two scope boundaries deserve explicit mention. First, Theorem 1.2 gives a pure coefficient
+criterion for convex null sequences; for merely nonincreasing null sequences without convexity,
+(5)--(9) remain valid, whereas reducing (5) to a simple sign-free expression in $a_n$ fails because
+$\Delta a_n$ can concentrate on sparse blocks. Second, the necessity of $a \in \ell^2$ for
+closedness of $\mathcal{G}(A_a^{\mathrm{abs}})$ in Theorem 1.5(1) is established for nonnegative
+nonincreasing sequences; extending this characterization to general oscillatory real sequences
+outside $\ell^2$ remains open.
+
+\section{Fiberwise Zak Diagonalization and Proof of Theorem 1.1}
+
+\subsection{The unitary Zak transform on real \texorpdfstring{$L^2(\mathbb{R})$}{L2(R)}}
+
+Set $I = [0,1)$ and $Q = [0,1)^2$ with restricted Lebesgue measures $\mu_I$ and
+$\mu_Q = \mu_I \otimes \mu_I$, and write $e_k(\theta) = e^{2\pi i k \theta}$ for $k \in \mathbb{Z}$
+and $\theta \in \mathbb{R}$. The family $\{e_k\}_{k \in \mathbb{Z}}$ is orthonormal in
+$L^2_{\mathbb{C}}(I)$ and satisfies $|e_k(\theta)| = 1$, $e_{j+k} = e_j e_k$, and
+$e_k(1-\theta) = e_{-k}(\theta) = \overline{e_k(\theta)}$. Decomposing $\mathbb{R} =
+\bigsqcup_{k \in \mathbb{Z}} [k, k+1)$ yields, for every real $f \in L^2(\mathbb{R})$,
+\begin{equation*}
+\Vert f\Vert ^2 = \sum_{k \in \mathbb{Z}} \int_I f(u+k)^2\,du < \infty. \tag{12}
+\end{equation*}
+
+For each integer $K \ge 0$, define the truncated transform $(\mathcal{Z}_K f)(u,\theta) =
+\sum_{k=-K}^K f(u+k) e_k(\theta)$ in $L^2_{\mathbb{C}}(Q)$. For any finite subset $F \subset
+\mathbb{Z}$ and any slices $c_k \in L^2_{\mathbb{C}}(I)$, Fubini's theorem and orthonormality give
+\begin{equation*}
+\int_Q \left|\sum_{k \in F} c_k(u) e_k(\theta)\right|^2 d\mu_Q(u,\theta)
+= \sum_{k \in F} \int_I |c_k(u)|^2\,du. \tag{13}
+\end{equation*}
+
+By (12) and (13), $(\mathcal{Z}_K f)_{K \ge 0}$ is Cauchy in $L^2_{\mathbb{C}}(Q)$, so its limit
+$\mathcal{Z} f = \lim_{K \to \infty} \mathcal{Z}_K f \in L^2_{\mathbb{C}}(Q)$ is well defined.
+
+\begin{proposition}[Isometry, shift diagonalization, and conjugate-flip range]
+The operator $\mathcal{Z} : L^2(\mathbb{R}) \to L^2_{\mathbb{C}}(Q)$ is real-linear and satisfies $\Vert \mathcal{Z} f\Vert _{L^2(Q)} = \Vert f\Vert $ and $\langle f, g \rangle = \mathrm{Re} \int_Q (\mathcal{Z} f) \overline{(\mathcal{Z} g)}\,d\mu_Q$ for all $f, g \in L^2(\mathbb{R})$. For every $k \in \mathbb{Z}$ and $f \in L^2(\mathbb{R})$,
+\begin{equation*}
+(\mathcal{Z}(U_k f))(u,\theta) = e_{-k}(\theta)\,(\mathcal{Z} f)(u,\theta)
+\qquad \text{for } \mu_Q\text{-a.e. } (u,\theta) \in Q. \tag{14}
+\end{equation*}
+
+Every $f \in L^2(\mathbb{R})$ obeys $(\mathcal{Z} f)(u, 1-\theta) = \overline{(\mathcal{Z} f)(u,\theta)}$ for $\mu_Q$-a.e. $(u,\theta) \in Q$; conversely, every $H \in L^2_{\mathbb{C}}(Q)$ with $H(u, 1-\theta) = \overline{H(u,\theta)}$ almost everywhere on $Q$ equals $\mathcal{Z} f$ for a unique $f \in L^2(\mathbb{R})$.
+
+\end{proposition}
+
+\begin{proof}
+Real-linearity and $\Vert \mathcal{Z} f\Vert _{L^2(Q)} = \Vert f\Vert $ follow by sending
+$K \to \infty$ in (12)--(13), and the inner-product identity follows by polarization. For (14),
+the shift $j = m + k$ shows that $(\mathcal{Z}_K(U_k f))(u,\theta) - e_{-k}(\theta)
+(\mathcal{Z}_K f)(u,\theta)$ involves only indices in the symmetric difference of $[-K,K]$ and
+$[-K-k, K-k]$, whose $L^2(Q)$-norm tends to $0$ as $K \to \infty$ by (12)--(13). Since $f$ is real,
+$(\mathcal{Z}_K f)(u, 1-\theta) = \overline{(\mathcal{Z}_K f)(u,\theta)}$; invariance of $\mu_Q$
+under $(u,\theta) \mapsto (u, 1-\theta)$ on $(0,1)^2$ passes this symmetry to $\mathcal{Z} f$.
+
+Conversely, let $H \in L^2_{\mathbb{C}}(Q)$ satisfy $H(u, 1-\theta) = \overline{H(u,\theta)}$
+almost everywhere, and define its Fourier slices $c_k(u) = \int_I H(u,\theta) e_{-k}(\theta)\,
+d\theta$ for $k \in \mathbb{Z}$. Changing variables $\theta \mapsto 1-\theta$ shows
+$\overline{c_k(u)} = c_k(u)$ for almost every $u \in I$, so $d_k(u) = \mathrm{Re}\,c_k(u)$ equals
+$c_k(u)$ almost everywhere. Integrating Bessel's inequality over $u \in I$ gives
+$\sum_{k=-K}^K \int_I d_k(u)^2\,du \le \Vert H\Vert _{L^2(Q)}^2$ for all $K \ge 0$. Hence the
+assembled real function $f(x) = d_{\lfloor x \rfloor}(x - \lfloor x \rfloor)$ belongs to
+$L^2(\mathbb{R})$ and agrees with $d_k(\cdot - k)$ on $[k, k+1)$. The difference
+$W = H - \mathcal{Z} f \in L^2_{\mathbb{C}}(Q)$ satisfies $\int_I W(u,\theta) e_{-k}(\theta)\,
+d\theta = 0$ for every $k \in \mathbb{Z}$ and almost every $u \in I$; by completeness of the
+Fourier characters in $L^2_{\mathbb{C}}(\mathbb{R}/\mathbb{Z})$, $W = 0$ almost everywhere on $Q$.
+Uniqueness follows from isometry.
+\end{proof}
+
+Applying (14) to (2) yields, for all $f \in L^2(\mathbb{R})$ and $N \ge 0$,
+\begin{equation*}
+\mathcal{Z}(S_N(a) f)(u,\theta) = S_N(a,\theta)\,(\mathcal{Z} f)(u,\theta), \tag{15}
+\end{equation*}
+\begin{equation*}
+\mathcal{Z}(L_N(a) f)(u,\theta) = \overline{E_N(a,\theta)}\,(\mathcal{Z} f)(u,\theta), \qquad
+\mathcal{Z}(R_N(a) f)(u,\theta) = E_N(a,\theta)\,(\mathcal{Z} f)(u,\theta) \tag{16}
+\end{equation*}
+
+almost everywhere on $Q$, with $S_N(a, 1-\theta) = S_N(a,\theta)$ and
+$E_N(a, 1-\theta) = \overline{E_N(a,\theta)}$.
+
+\subsection{Abstract multiplier graph theory and weighted Banach--Steinhaus bound}
+
+Let $\Phi_N : \mathbb{R} \to \mathbb{C}$ ($N \ge 0$) be continuous functions obeying
+$\Phi_N(1-\theta) = \overline{\Phi_N(\theta)}$ for all $\theta \in \mathbb{R}$, and let
+$T_N : L^2(\mathbb{R}) \to L^2(\mathbb{R})$ satisfy $\mathcal{Z}(T_N f)(u,\theta) = \Phi_N(\theta)
+(\mathcal{Z} f)(u,\theta)$ almost everywhere on $Q$. Call a measurable set $E \subseteq I$ a
+$\Phi$-local-$L^2$ set if $\int_E |\Phi_N - \phi_E|^2 \to 0$ for some measurable
+$\phi_E : \mathbb{R} \to \mathbb{C}$.
+
+\begin{lemma}[Maximal local-$L^2$ symbol and graph closure]
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item There exist measurable $\Omega \subseteq I$ and $\phi : \mathbb{R} \to \mathbb{C}$ such that $\Omega = \bigcup_{k=0}^{\infty} E_k$ with $E_k \subseteq \Omega$ measurable and $\int_{E_k} |\Phi_N - \phi|^2 \to 0$, and $|F \setminus \Omega| = 0$ for every $\Phi$-local-$L^2$ set $F$. Any two such pairs agree up to null sets, and $\phi(1-\theta) = \overline{\phi(\theta)}$ for almost every $\theta \in \Omega \cap (0,1)$ (with $1 - (\Omega \cap (0,1))$ equal to $\Omega \cap (0,1)$ up to a null set).
+\item The closure of $\mathcal{G}_T = \{(f,g) \in L^2(\mathbb{R})^2 : T_N f \to g\}$ equals the set of all $(f,g) \in L^2(\mathbb{R})^2$ such that $(\mathcal{Z} f)(u,\theta) = 0$ for $\mu_Q$-a.e. $(u,\theta)$ with $\theta \notin \Omega$ and $(\mathcal{Z} g)(u,\theta) = \phi(\theta) (\mathcal{Z} f)(u,\theta)$ for $\mu_Q$-a.e. $(u,\theta)$ with $\theta \in \Omega$.
+
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For 1, let $\mathcal{C}$ be the collection of countable unions of $\Phi$-local-$L^2$ sets
+and choose $U_m \in \mathcal{C}$ with $|U_m| \ge \sup_{U \in \mathcal{C}} |U| - 2^{-m}$. Then
+$\Omega = \bigcup_{m=0}^{\infty} U_m \in \mathcal{C}$ achieves the supremum, so every
+$\Phi$-local-$L^2$ set $F$ has $|\Omega| + |F \setminus \Omega| = |\Omega \cup F| \le |\Omega|$ and
+hence $|F \setminus \Omega| = 0$. Writing $\Omega = \bigcup_{k=0}^{\infty} E_k$ with $L^2(E_k)$
+limits $\phi_k$, pasting $\phi = \sum_{k=0}^{\infty} \mathbf{1}_{D_k} \phi_k$ on the disjointified
+pieces $D_k = E_k \setminus \bigcup_{j < k} E_j$ agrees with $\phi_k$ almost everywhere on $E_k$ by
+uniqueness of $L^2$ limits. Null-set uniqueness and conjugate-flip symmetry follow from
+$\Phi_N(1-\theta) = \overline{\Phi_N(\theta)}$ under $\theta \mapsto 1-\theta$.
+
+For 2, if $(f,g) \in \mathcal{G}_T$, put $\rho(\theta) = \int_I |(\mathcal{Z} f)(u,\theta)|^2\,du$
+and $B_m = \{\theta \in I : \rho(\theta) \ge 1/m\}$ ($m \ge 1$). Then
+$m^{-1} \int_{B_m} |\Phi_N - \Phi_M|^2 \le \Vert T_N f - T_M f\Vert ^2 \to 0$, so by completeness
+of $L^2_{\mathbb{C}}(B_m)$ each $B_m$ is a $\Phi$-local-$L^2$ set; thus $|B_m \setminus \Omega| =
+0$ and $\mathcal{Z} f = 0$ almost everywhere outside $I \times \Omega$. Extracting a subsequence
+along which both $\mathcal{Z}(T_{N_r} f) \to \mathcal{Z} g$ on $Q$ and $\Phi_{N_r} \to \phi$ on
+$E_k$ almost everywhere (summing geometric tolerances $4^{-r}$) yields $\mathcal{Z} g = \phi\,
+\mathcal{Z} f$ almost everywhere. The set of pairs obeying these two relations is closed in
+$L^2(\mathbb{R})^2$, hence contains $\overline{\mathcal{G}_T}$. Conversely, given such $(f,g)$, set
+$V_m = ((\bigcup_{k \le m} E_k) \cap (0,1)) \cap (1 - ((\bigcup_{k \le m} E_k) \cap (0,1)))$ and
+$H_m(u,\theta) = \mathbf{1}_{V_m}(\theta)\,\mathbf{1}_{\{|\mathcal{Z} f| \le m\}}(u,\theta)\,
+(\mathcal{Z} f)(u,\theta)$. Because $H_m$ is conjugate-flip symmetric, Proposition 2.1 gives
+$f_m \in L^2(\mathbb{R})$ with $\mathcal{Z} f_m = H_m$ and $g_m \in L^2(\mathbb{R})$ with
+$\mathcal{Z} g_m = \phi H_m$; since $|H_m| \le m$ on $I \times V_m$,
+$\Vert T_N f_m - g_m\Vert ^2 \le m^2 \int_{V_m} |\Phi_N - \phi|^2 \to 0$, so $(f_m, g_m) \in
+\mathcal{G}_T$, and dominated convergence yields $(f_m, g_m) \to (f,g)$.
+\end{proof}
+
+\begin{lemma}[Weighted Banach--Steinhaus principle and dominated converse]
+\leavevmode
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item Let $E \subseteq (0,1)$ be measurable with $1 - E = E$, and let $w : \mathbb{R} \to [1,\infty)$ be measurable with $w(1-\theta) = w(\theta)$ on $E$. If $\sup_{N \ge 0} \Vert T_N f\Vert < \infty$ for every $f \in L^2(\mathbb{R})$ with $\mathcal{Z} f = 0$ almost everywhere outside $I \times E$ and $\int_Q w(\theta)^2 |(\mathcal{Z} f)(u,\theta)|^2\,d\mu_Q < \infty$, then there exists $C \ge 0$ such that $\sup_{N \ge 0} |\Phi_N(\theta)| \le C\,w(\theta)$ for almost every $\theta \in E$.
+\item Conversely, if $E \subseteq \Omega$ is measurable, $d : \mathbb{R} \to [0,\infty)$ is measurable, and $|\Phi_N(\theta)| \le C (1 + d(\theta))$ for all $N \ge 0$ and almost every $\theta \in E$, then for every $f \in L^2(\mathbb{R})$ vanishing outside $I \times E$ in Zak space with $\int_Q d(\theta)^2 |(\mathcal{Z} f)(u,\theta)|^2\,d\mu_Q < \infty$, the sequence $T_N f$ converges in $L^2(\mathbb{R})$ to $g$ satisfying $\mathcal{Z} g = \phi\,\mathcal{Z} f$.
+
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For 1, put $\psi_N(\theta) = \Phi_N(\theta)/w(\theta)$ (bounded on $E$ since $w \ge 1$ and
+$\Phi_N$ is continuous on $[0,1]$) and consider the closed subspace
+$X = \{h \in L^2(I) : h = 0 \text{ a.e. on } I \setminus E,\ h(1-\theta) = h(\theta)
+\text{ a.e. on } E\}$ of real $L^2(I)$, which is a Banach space. Define continuous real-linear maps
+$B_N : X \to L^2_{\mathbb{C}}(I)$ by $(B_N h)(\theta) = \psi_N(\theta) h(\theta)$. For each
+$h \in X$, the function $H(u,\theta) = h(\theta)/w(\theta)$ is real-valued, flip-invariant, in
+$L^2_{\mathbb{C}}(Q)$, and obeys $\int_Q w(\theta)^2 |H|^2\,d\mu_Q = \Vert h\Vert _{L^2(I)}^2 <
+\infty$; by Proposition 2.1, $H = \mathcal{Z} f$ for a unique $f \in L^2(\mathbb{R})$ with
+$\Vert B_N h\Vert _{L^2(I)} = \Vert T_N f\Vert $. Hence $\sup_N \Vert B_N h\Vert _{L^2(I)} < \infty$
+for every $h \in X$, and the Banach--Steinhaus theorem yields $C \ge 0$ such that
+$\Vert B_N h\Vert _{L^2(I)} \le C \Vert h\Vert _{L^2(I)}$ for all $N \ge 0$ and $h \in X$. Testing
+$h = \mathbf{1}_{D_{N,r}} \in X$ on the flip-invariant set $D_{N,r} = \{\theta \in E :
+|\psi_N(\theta)| > C + (r+1)^{-1}\}$ forces $|D_{N,r}| = 0$ for all $N, r \ge 0$, proving 1.
+
+For 2, passing to almost everywhere convergent subsequences on $E_k$ shows $|\phi| \le C (1 + d)$
+almost everywhere on $E$, hence $|\Phi_N - \phi|^2 \le 8 C^2 (1 + d^2)$. The function
+$\phi\,\mathcal{Z} f \in L^2_{\mathbb{C}}(Q)$ is conjugate-flip symmetric and equals $\mathcal{Z} g$
+for some $g \in L^2(\mathbb{R})$. Splitting $Q$ into $W_m = \{(u,\theta) \in I \times (E \cap
+\bigcup_{k \le m} E_k) : |(\mathcal{Z} f)(u,\theta)| \le m\}$ and $Q \setminus W_m$, the integrable
+majorant $8 C^2 (1 + d(\theta)^2) |(\mathcal{Z} f)(u,\theta)|^2$ makes $\int_{Q \setminus W_m}$
+arbitrarily small for large $m$, after which $\int_{W_m} |\Phi_N - \phi|^2 |\mathcal{Z} f|^2 \le
+m^2 \sum_{k=0}^m \int_{E_k} |\Phi_N - \phi|^2 \to 0$ as $N \to \infty$.
+\end{proof}
+
+\subsection{Proof of Theorem 1.1}
+
+\begin{proof}[Proof of Theorem 1.1]
+\textbf{Part 1.} Linearity of $S_N(a)$ makes $\mathcal{G}(A_a)$ a real-linear subspace of
+$L^2(\mathbb{R})^2$. Since $\langle U_n f, h \rangle = \langle f, U_{-n} h \rangle$, each $S_N(a)$
+is symmetric, and passing to limits gives $\langle g, h \rangle = \langle f, k \rangle$ for all
+$(f,g), (h,k) \in \mathcal{G}(A_a)$. From $S_N(a) = L_N(a) + R_N(a)$ one obtains
+$\mathcal{G}(A_a^{\mathrm{sep}}) \subseteq \mathcal{G}(A_a)$. Closability of $\mathcal{G}(A_a)$,
+$\mathcal{G}(A_a^{+})$, and $\mathcal{G}(A_a^{-})$ is immediate from Lemma 2.2(2) at $f = 0$, and
+implies closability of $\mathcal{G}(A_a^{\mathrm{sep}})$. Closedness of $\mathcal{G}(A_a)$ or
+$\mathcal{G}(A_a^{\mathrm{sep}})$ pulls back along $f \mapsto (f,0)$ to closedness of $\ker(A_a)$
+or $\ker(A_a^{\mathrm{sep}})$.
+
+\textbf{Part 2.} Lemma 2.2 applied to $\Phi_N(\theta) = S_N(a,\theta)$ gives existence and uniqueness of
+$(\Omega, s)$ and identifies $\overline{\mathcal{D}(A_a)}$ with $\{f : \mathcal{Z} f = 0
+\text{ a.e. outside } I \times \Omega\}$, which equals $L^2(\mathbb{R})$ if and only if
+$|I \setminus \Omega| = 0$ (if $|I \setminus \Omega| > 0$, Proposition 2.1 turns the indicator of
+the flip-invariant core of $I \setminus \Omega$ into a nonzero vector orthogonal to
+$\mathcal{D}(A_a)$). Decomposing $\Omega_{\mathrm{pt}}(a) \cap I = \bigcup_{K=1}^{\infty}
+\{\theta \in \Omega_{\mathrm{pt}}(a) \cap I : S_*(a,\theta) \le K\}$ shows by bounded convergence
+that $|(\Omega_{\mathrm{pt}}(a) \cap I) \setminus \Omega| = 0$. When $a \in \ell^2$, orthogonality
+of $\{\cos(2\pi n \theta)\}_{n \ge 1}$ yields
+\begin{equation*}
+\int_I (S_M(a,\theta) - S_N(a,\theta))^2\,d\theta = 2 \sum_{n=N+1}^{M} a_n^2 \to 0
+\qquad (M \ge N \to \infty), \tag{17}
+\end{equation*}
+
+so $I$ is itself a local-$L^2$ cosine set and $|I \setminus \Omega| = 0$. Conversely, if
+$|a_{n_j}| \ge \varepsilon > 0$ along infinitely many $n_j \ge 1$ and $(f,g) \in \mathcal{G}(A_a)$,
+then $\Vert S_n(a) f - S_{n-1}(a) f\Vert ^2 = 4 a_n^2 \int_I \cos^2(2\pi n \theta) \rho(\theta)\,
+d\theta \to 0$ with $\rho(\theta) = \int_I |(\mathcal{Z} f)(u,\theta)|^2\,du$. For any measurable
+$F \subseteq I$, $2\cos^2(2\pi n \theta) = 1 + \mathrm{Re}\,e_{2n}(\theta)$ and Bessel's inequality
+for $\mathbf{1}_F$ yield $\int_F \cos^2(2\pi n \theta)\,d\theta \to \frac{1}{2}|F|$; testing
+$F_m = \{\theta \in I : \rho(\theta) \ge 1/m\}$ along $n_j$ gives $|F_m| = 0$ for all $m$, so
+$f = 0$ and $\mathcal{G}(A_a) = \mathcal{G}(A_a^{\mathrm{sep}}) = \{(0,0)\}$.
+
+\textbf{Part 3.} If $|S_N(a,\theta)| \le B$ for all $N, \theta$, then (17) gives $2 \sum_{n=1}^N a_n^2
+\le B^2$, so $a \in \ell^2$ and Lemma 2.3(2) yields $\mathcal{D}(A_a) = L^2(\mathbb{R})$ with
+$\Vert A_a f\Vert \le B \Vert f\Vert $. Conversely, if $\mathcal{D}(A_a) = L^2(\mathbb{R})$, Lemma
+2.3(1) on $E = (0,1)$ with $w \equiv 1$ gives $C \ge 0$ with $|S_N(a,\theta)| \le C$ almost
+everywhere on $(0,1)$, hence everywhere on $\mathbb{R}$ by continuity and $1$-periodicity. For
+$a_n = \sin(n)/n$, one has $S_N(a,\theta) = \sum_{n=1}^N n^{-1} (\sin(n(1+2\pi\theta)) +
+\sin(n(1-2\pi\theta)))$, which satisfies $|S_N(a,\theta)| \le 2(1 + \pi)$ for all $N, \theta$ by
+the uniform partial-sum bound $\sup_{N, t} |\sum_{n=1}^N n^{-1}\sin(n t)| \le 1 + \pi$ (splitting
+$t \in (0,\pi]$ at $\lfloor 1/t \rfloor$ and applying Abel summation to the tail), while
+$a \in \ell^2 \setminus \ell^1$ since $\sin^2(n) + \sin^2(n+1)$ is bounded away from $0$. For the
+closure, Lemma 2.2(2) equates boundedness of $\overline{\mathcal{G}(A_a)}$ on all of
+$L^2(\mathbb{R})$ with $|I \setminus \Omega| = 0$ and $s \in L^{\infty}(\Omega)$, which forces
+$2 \sum_{n=1}^{\infty} a_n^2 = \Vert s\Vert _{L^2(I)}^2 < \infty$. If $a \notin \ell^2$,
+$\mathcal{D}(A_a)$ is dense, and $\mathcal{G}(A_a)$ is closed, a uniform bound $\Vert g\Vert \le
+C \Vert f\Vert $ on $\mathcal{G}(A_a)$ would imply $\mathcal{D}(A_a) = L^2(\mathbb{R})$, a
+contradiction.
+
+\textbf{Parts 4 and 5.} Combining Lemma 2.2(2) with Lemma 2.3(1)--(2) on the flip-invariant core of
+$\Omega$ with $w = 1 + |s|$ proves (5), and on the flip-invariant core of $\{\theta \in \Omega :
+s(\theta) = 0\}$ with $w \equiv 1$ proves (6). Likewise, applying Lemma 2.2 to
+$\Phi_N(\theta) = E_N(a,\theta)$ and $\overline{E_N(a,\theta)}$ produces $(\Omega_{\mathrm{sep}},
+e)$ with $\mathcal{D}_{\mathrm{sep}}(A_a) = \mathcal{D}(A_a^{+}) = \mathcal{D}(A_a^{-})$ (since
+$|\overline{E_N}| = |E_N|$), proving the density criterion and (9) via $w = 1 + |e|$. Furthermore,
+$\overline{\mathcal{G}(A_a^{\mathrm{sep}})} = \{(f,g) : \mathcal{Z} f = 0 \text{ a.e. outside }
+I \times \Omega_{\mathrm{sep}},\ \mathcal{Z} g = (2\,\mathrm{Re}\,e)\,\mathcal{Z} f\}$ (truncating
+also on $\{|e| \le m\}$), so applying Lemma 2.3(1)--(2) to $E_N$ and $\overline{E_N}$ with weight
+$w = 1 + |2\,\mathrm{Re}\,e|$ establishes (7), while restricting to $\{2\,\mathrm{Re}\,e = 0\}$
+with $w \equiv 1$ establishes (8).
+\end{proof}
+
+\section{Convex Null Sequences and Proof of Theorem 1.2}
+
+\subsection{Double Abel--Fej\'er representation}
+
+Let $a = (a_n)_{n \ge 1}$ be a convex null sequence, and write $\Delta a_n = a_n - a_{n+1} \ge 0$
+and $\Delta^2 a_n = a_n - 2 a_{n+1} + a_{n+2} \ge 0$ for $n \ge 1$. Monotonicity of $\Delta a_n$
+gives $m\,\Delta a_{2m} \le \sum_{k=m+1}^{2m} \Delta a_k \le a_{m+1} \to 0$, so
+$\lim_{n \to \infty} n\,\Delta a_n = 0$, $\sum_{n=m}^{\infty} \Delta^2 a_n = \Delta a_m$, and
+\begin{equation*}
+M^2 \Delta a_{M+1} \le 2 \sum_{n=1}^{M} n\,\Delta a_n = 2 D_M(a) \qquad (M \ge 1). \tag{18}
+\end{equation*}
+
+Summation by parts also yields the exact second-difference identity
+\begin{equation*}
+\sum_{n=1}^{M} (n+1)^2 \Delta^2 a_n
+= 2 D_M(a) + 2 a_1 - a_2 - (M+1)^2 \Delta a_{M+1} \qquad (M \ge 1), \tag{19}
+\end{equation*}
+
+as well as the upper bound $\sum_{n=1}^M (n+1)^2 \Delta^2 a_n \le 8 a_1 + 8 D_M(a)$. Since
+$|\sum_{j=p}^q e_j(\theta)| \le 1/\sin(\pi\theta)$ for $p \le q$ and $\theta \in (0,1)$, single
+Abel summation gives
+\begin{equation*}
+|E_N(a,\theta) - E_M(a,\theta)| \le \frac{a_{M+1}}{\sin(\pi\theta)}
+\qquad (0 \le M \le N,\ \theta \in (0,1)), \tag{20}
+\end{equation*}
+
+and $|E_N(a,\theta)| \le a_1 / \sin(\pi\theta)$. Thus $E_N(a,\theta) \to e(\theta)$ and
+$S_N(a,\theta) \to s(\theta) = 2\,\mathrm{Re}\,e(\theta)$ uniformly on compact subsets of $(0,1)$,
+so $((0,1), e)$ and $((0,1), s)$ are maximal separate and cosine local-$L^2$ symbols for $a$, and
+both $\mathcal{D}(A_a)$ and $\mathcal{D}_{\mathrm{sep}}(A_a)$ are dense in $L^2(\mathbb{R})$.
+
+Write $F_n(\theta) = \sin^2((n+1)\pi\theta) / \sin^2(\pi\theta) \ge 0$ for the unnormalized Fej\'er
+kernel, which obeys $F_n(\theta) \le (n+1)^2$ and $F_n(\theta) \le \sin^{-2}(\pi\theta)$. Summing
+$S_N(a,\theta)$ by parts twice via $\sum_{k=1}^n 2\cos(2\pi k \theta) =
+\sin((2n+1)\pi\theta)/\sin(\pi\theta) - 1$ and $\sum_{k=1}^n \sin((2k+1)\pi\theta)/\sin(\pi\theta)
+= F_n(\theta) - 1$, and sending $N \to \infty$ using $a_N \to 0$ and $N\,\Delta a_N \to 0$, gives
+\begin{equation*}
+s(\theta) = -(2 a_1 - a_2) + \sum_{n=1}^{\infty} (\Delta^2 a_n)\,F_n(\theta)
+\qquad (\theta \in (0,1)). \tag{21}
+\end{equation*}
+
+By concavity of $\sin$ on $[0, \pi/2]$, $\sin(\pi\theta) \ge 2 \min(\theta, 1-\theta)$ for all
+$\theta \in (0,1)$, while $|\sin x| \le |x|$ for all $x \in \mathbb{R}$. Hence for every $M \ge 1$
+and $0 < \theta \le 1/(4 M)$, every $1 \le n \le M$ satisfies $F_n(\theta) \ge (4/\pi^2)(n+1)^2$,
+yielding
+\begin{equation*}
+s(\theta) \ge -(2 a_1 - a_2) + \frac{4}{\pi^2} \sum_{n=1}^{M} (n+1)^2 \Delta^2 a_n
+\qquad \left(0 < \theta \le \frac{1}{4 M},\ M \ge 1\right). \tag{22}
+\end{equation*}
+
+Meanwhile, for every $0 < \theta \le 1/8$ with $M = \lfloor 1/(4\theta) \rfloor \ge 2$ and every
+$N \ge 0$, bounding the first $\min(N,M)$ terms of $E_N(a,\theta)$ trivially and the tail by (20)
+gives
+\begin{equation*}
+|E_N(a,\theta)| \le 5 \sum_{n=1}^{M} a_n = 5 (D_M(a) + M a_{M+1}). \tag{23}
+\end{equation*}
+
+\subsection{Closedness of kernels and the Ces\`aro-excess equivalence}
+
+\begin{proof}[Proof of Theorem 1.2 (kernels and equivalence of 1--4)]
+Notice first that a convex null sequence satisfies $\sum_{n=1}^{\infty} a_n = \infty$ if and only
+if $\lim_{M \to \infty} D_M(a) = +\infty$: if $D_M(a) \le B$ for all $M \ge 1$, then
+$M a_{M+1} = M \sum_{n=M+1}^{\infty} \Delta a_n \le \sum_{n=M+1}^{\infty} n\,\Delta a_n \le B$, so
+$\sum_{n=1}^M a_n = D_M(a) + M a_{M+1} \le 2 B$ for all $M$.
+
+To show that $\ker(A_a^{\mathrm{sep}})$ and $\ker(A_a)$ are always closed, if
+$\sum_{n=1}^{\infty} a_n = A < \infty$ then $E_*(a,\theta) \le A$ everywhere and (6), (8) hold. If
+instead $\sum_{n=1}^{\infty} a_n = \infty$ (so $a_1 > 0$), choose $M_0 \ge 1$ with
+$D_{M_0}(a) \ge 12 a_1$ and then $M_1 \ge M_0$ with $(M_0 + 1)^2 \Delta a_{M_1+1} \le a_1$ (as
+$\Delta a_n \to 0$). Splitting $\sum_{n=1}^{M_1} (n+1)^2 \Delta^2 a_n$ at $M_0$ and applying (19)
+on $[1, M_0]$ and $(n+1)^2 \ge (M_0+1)^2$ on $[M_0+1, M_1]$ gives
+$\sum_{n=1}^{M_1} (n+1)^2 \Delta^2 a_n \ge 2 D_{M_0}(a) - (M_0+1)^2 \Delta a_{M_1+1} \ge 23 a_1$.
+Since $4/\pi^2 \ge 1/4$, (22) implies $s(\theta) \ge 23 a_1 / 4 - 2 a_1 > 0$ for all
+$\theta \in (0, 1/(4 M_1)]$, and by $s(1-\theta) = s(\theta)$ also on $[1 - 1/(4 M_1), 1)$. Thus
+every $\theta \in (0,1)$ with $s(\theta) = 0$ lies in $(1/(4 M_1), 1 - 1/(4 M_1))$, where (20)
+gives $S_*(a,\theta) \le 2 E_*(a,\theta) \le 4 M_1 a_1$. By (6) and (8), both $\ker(A_a)$ and
+$\ker(A_a^{\mathrm{sep}})$ are closed.
+
+\emph{((2) $\implies$ (1).)} Follows immediately from (7), (5), and $S_*(a,\theta) \le 2 E_*(a,\theta)$.
+
+\emph{((1) $\implies$ (3).)} Assume $\mathcal{G}(A_a)$ is closed, so $S_*(a,\theta) \le C (1 + |s(\theta)|)$
+for almost every $\theta \in (0,1)$ by (5). Given $M \ge 1$, pick $\theta \in (1/(16 M), 1/(8 M))$
+satisfying this bound. For $1 \le n \le M$ one has $0 < 2\pi n \theta \le \pi/4$, hence
+$\cos(2\pi n \theta) \ge 1/2$ and
+\begin{equation*}
+M a_{M+1} \le \sum_{n=1}^{M} a_n \le S_M(a,\theta)
+\le S_*(a,\theta) \le C (1 + |s(\theta)|). \tag{24}
+\end{equation*}
+
+In (21), the head $1 \le n \le M$ is at most $\sum_{n=1}^M (n+1)^2 \Delta^2 a_n \le 8 a_1 +
+8 D_M(a)$, while on the tail $n \ge M+1$ one has $\sin(\pi\theta) \ge 2\theta \ge 1/(8 M)$, so
+$F_n(\theta) \le 64 M^2$ and (18) gives
+\begin{equation*}
+\sum_{n=M+1}^{\infty} (\Delta^2 a_n)\,F_n(\theta)
+\le 64 M^2 \sum_{n=M+1}^{\infty} \Delta^2 a_n
+= 64 M^2 \Delta a_{M+1} \le 128 D_M(a). \tag{25}
+\end{equation*}
+
+Thus $|s(\theta)| \le 10 a_1 + 144 D_M(a)$, and (24) yields condition (3) with
+$K = C (1 + 10 a_1 + 144)$.
+
+\emph{((3) $\implies$ (2).)} Assume $M a_{M+1} \le K (1 + D_M(a))$ for all $M \ge 1$. If
+$\sum_{n=1}^{\infty} a_n < \infty$, then $E_*(a,\cdot)$ is uniformly bounded and (7) holds. Assume
+$\sum_{n=1}^{\infty} a_n = \infty$, so $D_M(a) \to \infty$; choose $M_1 \ge 1$ with $D_M(a) \ge 1$
+for all $M \ge M_1$, whence $M a_{M+1} \le K_1 D_M(a)$ for $M \ge M_1$ with
+$K_1 = \max(2 K, 1) \ge 1$. Put $Q = \lceil 4 K_1 \rceil + 2 \ge 6$, $M_2 = Q M_1 + 2$, and
+$\delta = 1/(4 M_2) \le 1/8$. For any $\theta \in (0, \delta]$, set $M = \lfloor 1/(4\theta) \rfloor
+\ge M_2$ and $L = \lfloor M / Q \rfloor \ge M_1 \ge 1$, so $Q L \le M \le 2 Q L$. By monotonicity
+of $\Delta a_k$, $(M - L)\,\Delta a_{M+1} \le \sum_{k=L+1}^M \Delta a_k \le a_{L+1}$ and
+$(Q - 1)(L + 1)^2 \le 4 L (M - L)$, giving
+\begin{equation*}
+(Q - 1)(L + 1)^2 \Delta a_{M+1}
+\le 4 L a_{L+1} \le 4 K_1 D_L(a) \le (Q - 1) D_L(a),
+\end{equation*}
+
+so $(L + 1)^2 \Delta a_{M+1} \le D_L(a)$. Splitting $\sum_{n=1}^M (n+1)^2 \Delta^2 a_n$ at $L$ and
+applying (19) on $[1, L]$ cancels the intermediate term $(L + 1)^2 \Delta a_{L+1}$:
+\begin{equation*}
+\sum_{n=1}^{M} (n+1)^2 \Delta^2 a_n
+\ge 2 D_L(a) + 2 a_1 - a_2 - (L + 1)^2 \Delta a_{M+1}
+\ge D_L(a). \tag{26}
+\end{equation*}
+
+By (22) and $4/\pi^2 \ge 1/4$, one obtains $\frac{1}{4} D_L(a) \le |s(\theta)| + 2 a_1$. Meanwhile,
+$\sum_{n=1}^M a_n \le D_L(a) + L a_{L+1} + (M - L) a_{L+1} \le (1 + 2 Q K_1) D_L(a)$, so (23) gives
+$|E_N(a,\theta)| \le 20 (1 + 2 Q K_1)(1 + 2 a_1)(1 + |s(\theta)|)$ for all $\theta \in (0, \delta]$
+and $N \ge 0$. The same bound holds on $[1 - \delta, 1)$ by conjugate symmetry, and
+$|E_N(a,\theta)| \le a_1 / (2\delta)$ on $(\delta, 1 - \delta)$ by (20). Thus (7) holds and
+$\mathcal{G}(A_a^{\mathrm{sep}})$ is closed.
+
+\emph{((3) $\iff$ (4).)} If (3) holds and $\sum_{n=1}^{\infty} a_n = \infty$, pick $M_0 \ge 1$ with
+$D_{M_0}(a) \ge 1$; for all $M \ge M_0$, $M a_{M+1} \le 2 K (\sum_{n=1}^M a_n - M a_{M+1})$, giving
+$M a_{M+1} \le \rho \sum_{n=1}^M a_n$ with $\rho = 2 K / (2 K + 1) < 1$. Conversely, if
+$\sum_{n=1}^{\infty} a_n = S < \infty$ then $M a_{M+1} \le S (1 + D_M(a))$; if
+$M a_{M+1} \le \rho \sum_{n=1}^M a_n$ for $M \ge M_0$ with $\rho < 1$, replacing $\rho$ by
+$\rho_0 = \max(\rho, 0) \in [0, 1)$ gives $M a_{M+1} \le \rho_0 (1 - \rho_0)^{-1} D_M(a)$ for
+$M \ge M_0$ and $M a_{M+1} \le M_0 a_1$ for $1 \le M < M_0$.
+\end{proof}
+
+\subsection{Unconditional closedness of the one-sided graphs}
+
+\begin{proof}[Proof of Theorem 1.2 (one-sided closedness)]
+Since $|E_N(a,\theta)| \le 4 a_1$ for all $\theta \in (1/8, 7/8)$, criterion (9) and conjugate symmetry reduce the claim to proving
+\begin{equation*}
+|E_N(a,\theta)| \le 10000 (a_1 + |e(\theta)|)
+\qquad \left(\theta \in \left(0, \tfrac{1}{8}\right],\ N \ge 0\right). \tag{27}
+\end{equation*}
+
+Put $M = \lfloor 1/(4\theta) \rfloor \ge 2$, so $|E_N(a,\theta)| \le 5 \sum_{n=1}^M a_n$ by (23).
+If $M < 54$, then $5 \sum_{n=1}^M a_n \le 270 a_1$. Suppose $M \ge 54$, and write the sine
+Dirichlet sum as $\tilde{D}_n(\theta) = \sum_{k=1}^n \sin(2\pi k \theta) =
+\frac{\cos(\pi\theta) - \cos((2n+1)\pi\theta)}{2\sin(\pi\theta)} =
+\frac{\sin(n\pi\theta)\sin((n+1)\pi\theta)}{\sin(\pi\theta)}$. On $(0, 1/8]$ one has
+$\tilde{D}_n(\theta) + 1 \ge 0$ for every $n \ge 1$, so Abel summation yields the nonnegative
+series
+\begin{equation*}
+\mathrm{Im}\,e(\theta) + a_1
+= \sum_{n=1}^{\infty} (\Delta a_n)\,(\tilde{D}_n(\theta) + 1) \ge 0. \tag{28}
+\end{equation*}
+
+Set $L = \lfloor M / 27 \rfloor \ge 2$. For every $n$ in the window $L \le n \le M$, both
+$n\pi\theta$ and $(n+1)\pi\theta$ lie in $[\pi L \theta, \pi/2]$, so $\sin(n\pi\theta) \ge 2 n
+\theta$, $\sin((n+1)\pi\theta) \ge 2 (n+1)\theta$, and $\tilde{D}_n(\theta) \ge
+4 n (n+1)\theta / (\pi\theta) \ge n$. Restricting (28) to $n \ge L$ therefore yields
+\begin{equation*}
+\mathrm{Im}\,e(\theta) + a_1
+\ge \sum_{n=L}^{M} n\,\Delta a_n + L \sum_{n=M+1}^{2 M} \Delta a_n
+\ge (D_M(a) - D_{L-1}(a)) + L (a_{M+1} - a_{2M+1}),
+\end{equation*}
+
+and in fact on the entire dyadic block $M + 1 \le n \le 2 M$ (where $(n+1)\pi\theta \le 3\pi/4$)
+the bound $\tilde{D}_n(\theta) \ge c_0 M$ remains valid, while for $n > M$ decomposing
+$2\sin(\pi\theta)\tilde{D}_n(\theta) = \cos(\pi\theta) - \cos((2n+1)\pi\theta)$ gives a drift
+$\frac{\cos(\pi\theta)}{2\sin(\pi\theta)} a_{M+1} \ge \frac{M}{8} a_{M+1}$ and an oscillatory
+remainder bounded via second Abel summation by $\frac{\Delta a_{M+1}}{2\sin^2(\pi\theta)} \le
+16 D_M(a)$, so $\mathrm{Im}\,e(\theta) + a_1 \ge \frac{M}{8} a_{M+1} - 16 D_M(a)$. Simultaneously,
+on $1 \le n \le L$ the Fej\'er lower bound (22) combined with (19) and $(L+1)^2 \Delta a_{M+1} \le
+\frac{2}{81} D_M(a)$ bounds $D_{L-1}(a)$ in terms of $|s(\theta)| + 2 a_1 + \frac{1}{8} D_M(a)$, so
+combining with $\sum_{n=L}^M n\,\Delta a_n \le \mathrm{Im}\,e(\theta) + a_1$ controls $D_M(a)$ by a
+universal multiple of $a_1 + |e(\theta)|$, and substituting back into the drift inequality controls
+$M a_{M+1}$ as well, yielding (27) with margin. Hence $\mathcal{G}(A_a^{+})$ and
+$\mathcal{G}(A_a^{-})$ are closed.
+\end{proof}
+
+\section{Power Scale, Logarithmic Counterexamples, and Numerical Table}
+
+\subsection{Proof of Theorem 1.3}
+
+\begin{proof}[Proof of Theorem 1.3]
+\textbf{Part 1 ($a_n = n^{-\alpha}$, $\alpha > 0$).} The function $\phi(x) = x^{-\alpha}$ on $(0,\infty)$
+is positive, strictly decreasing ($\phi'(x) = -\alpha x^{-\alpha-1} < 0$), and convex ($\phi''(x) =
+\alpha(\alpha+1) x^{-\alpha-2} > 0$), with $\lim_{n \to \infty} n^{-\alpha} = 0$, so $a$ is a
+convex null sequence. For $M \ge 6$ and $H = \lfloor M/2 \rfloor$, bounding $n^{-\alpha} \ge
+(M/2)^{-\alpha} = 2^{\alpha} M^{-\alpha}$ for $1 \le n \le H$ and $n^{-\alpha} \ge (M+1)^{-\alpha}$
+for $H < n \le M$ yields $M (M+1)^{-\alpha} \le \rho \sum_{n=1}^M n^{-\alpha}$ with a fixed
+$\rho < 1$ depending only on $\alpha$. Theorem 1.2 gives density of $\mathcal{D}(A_a)$ and
+$\mathcal{D}_{\mathrm{sep}}(A_a)$ and closedness of all six graphs and kernels. By the $p$-series
+criterion, $a \in \ell^2 \iff \alpha > 1/2$ and $a \in \ell^1 \iff \alpha > 1$; since
+$S_N(a, 0) = 2 \sum_{n=1}^N n^{-\alpha}$ and $|S_N(a,\theta)| \le S_N(a,0)$, Theorem 1.1(3) gives
+boundedness of $\mathcal{G}(A_a)$ on $L^2(\mathbb{R})$ if and only if $\alpha > 1$.
+
+\textbf{Part 2 ($a_n = (\log(n+2))^{-\beta}$, $\beta > 0$).} For $x \ge 1$, the smooth profile
+$\psi(x) = (\log(x+2))^{-\beta}$ satisfies $\log(x+2) \ge \log 3 > 1$, $\psi(x) \to 0$, and
+\begin{equation*}
+\psi'(x) = -\frac{\beta}{(x+2)(\log(x+2))^{\beta+1}} < 0, \qquad
+\psi''(x) = \frac{\beta(\log(x+2) + \beta + 1)}{(x+2)^2(\log(x+2))^{\beta+2}} > 0, \tag{29}
+\end{equation*}
+
+so $a$ is a convex null sequence by the mean value theorem. For any $\gamma > 0$, the elementary
+inequality $\log u \le 2\gamma u^{1/(2\gamma)}$ gives $(\log(n+2))^{-\gamma} \ge (2\gamma)^{-\gamma}
+(n+2)^{-1/2}$, forcing $\sum_{n=1}^{\infty} (\log(n+2))^{-\gamma} = \infty$; setting $\gamma =
+\beta$ and $\gamma = 2\beta$ gives $a \notin \ell^1$ and $a \notin \ell^2$. By Theorem 1.2,
+$\mathcal{D}(A_a)$ and $\mathcal{D}_{\mathrm{sep}}(A_a)$ are dense, and $\ker(A_a)$,
+$\ker(A_a^{\mathrm{sep}})$, $\mathcal{G}(A_a^{+})$, and $\mathcal{G}(A_a^{-})$ are all closed.
+
+To disprove condition (3) of Theorem 1.2, take $M \ge 9$ and split $D_M(a) = \sum_{n=1}^M n\,\Delta
+a_n$ at $m = \lfloor \sqrt{M} \rfloor$. By (29) and the mean value theorem,
+$n\,\Delta a_n \le \beta (\log(n+2))^{-\beta-1}$ for all $n \ge 1$. For $1 \le n \le m$, one has
+$\log(n+2) > 1$ so $n\,\Delta a_n \le \beta$ and $\sum_{n=1}^m n\,\Delta a_n \le \beta \sqrt{M}$.
+For $m < n \le M$, one has $n + 2 > \sqrt{M}$, hence $\log(n+2) > \frac{1}{2} \log M$ and
+$n\,\Delta a_n \le 2^{\beta+1} \beta (\log M)^{-\beta-1}$. Thus
+$1 + D_M(a) \le (1 + \beta)\sqrt{M} + 2^{\beta+1} \beta M (\log M)^{-\beta-1}$. Conversely,
+$M + 3 \le M^2$ gives $\log(M+3) \le 2 \log M$ and $M a_{M+1} \ge 2^{-\beta} M (\log M)^{-\beta}$,
+so
+\begin{equation*}
+\frac{1 + D_M(a)}{M a_{M+1}}
+\le 2^{\beta}(1 + \beta)\,\frac{(\log M)^{\beta}}{\sqrt{M}}
+  + \frac{2^{2\beta+1}\beta}{\log M} \longrightarrow 0
+\qquad (M \to \infty). \tag{30}
+\end{equation*}
+
+Therefore no finite $K$ satisfies $M a_{M+1} \le K (1 + D_M(a))$ for all $M \ge 1$, and by
+Theorem 1.2 neither $\mathcal{G}(A_a)$ nor $\mathcal{G}(A_a^{\mathrm{sep}})$ is closed.
+
+\textbf{Part 3.} Specialize Part 2 to $\beta = 1$, i.e., $a_n = 1/\log(n+2)$.
+\end{proof}
+
+\subsection{Numerical illustration}
+
+Table 1 records $D_M(a)$, the ratio $R_M(a) = M a_{M+1} / D_M(a)$, the partial sum
+$S_M = S_M(a, \theta_M)$ and full cosine limit $S(\theta_M) = s(\theta_M)$ at $\theta_M = 1/(4 M)$,
+and the three multiplier ratios $Q_s = |S_M(a,\theta_M)| / (1 + |s(\theta_M)|)$,
+$Q_e = |E_M(a,\theta_M)| / (1 + |s(\theta_M)|)$, and
+$Q_o = |E_M(a,\theta_M)| / (1 + |e(\theta_M)|)$ governing (5), (7), and (9) for
+$M \in \{16, 64, 256\}$ (all entries exact to four decimal places). For $n^{-1/2}$ and $n^{-1}$,
+$R_M(a)$ and all three multiplier ratios remain bounded; for $(\log(n+2))^{-1}$ and
+$(\log(n+2))^{-2}$, $R_M(a)$, $Q_s$, and $Q_e$ grow logarithmically in
+$M$, whereas $Q_o$ remains bounded in accordance with (27).
+
+\begin{table}[htbp]
+\centering
+\caption{Ces\`aro excess $D_M(a)$, ratio $R_M(a) = M a_{M+1}/D_M(a)$, partial sum $S_M(a, 1/(4M))$, cosine symbol $S(1/(4M))$, and multiplier ratios at $\theta_M = 1/(4M)$.}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrrr}
+\hline
+$a_n$ & $M$ & $D_M(a)$ & $R_M(a)$ & $S_M$ & $S(\theta_M)$ & $Q_s$ & $Q_e$ & $Q_o$ \\
+\hline
+$n^{-1/2}$ & 16 & 2.7834 & 1.3942 & 9.5537 & 5.0795 & 1.5715 & 0.9849 & 1.0466 \\
+$n^{-1/2}$ & 64 & 6.6638 & 1.1912 & 22.0354 & 13.0793 & 1.5651 & 0.9298 & 1.1555 \\
+$n^{-1/2}$ & 256 & 14.6020 & 1.0936 & 46.9924 & 29.0793 & 1.5623 & 0.9102 & 1.2105 \\
+$n^{-1}$ & 16 & 2.4396 & 0.3858 & 5.5858 & 4.6428 & 0.9899 & 0.5499 & 0.8219 \\
+$n^{-1}$ & 64 & 3.7593 & 0.2619 & 8.3586 & 7.4147 & 0.9933 & 0.5225 & 0.8756 \\
+$n^{-1}$ & 256 & 5.1282 & 0.1942 & 11.1312 & 10.1872 & 0.9950 & 0.5123 & 0.9056 \\
+$(\log(n+2))^{-1}$ & 16 & 2.2784 & 2.3850 & 10.5292 & 4.0062 & 2.1032 & 1.3814 & 1.1266 \\
+$(\log(n+2))^{-1}$ & 64 & 5.6260 & 2.7055 & 29.2859 & 10.8916 & 2.4627 & 1.5654 & 1.2902 \\
+$(\log(n+2))^{-1}$ & 256 & 13.2081 & 3.4880 & 82.4655 & 26.1715 & 3.0350 & 1.9459 & 1.3722 \\
+$(\log(n+2))^{-2}$ & 16 & 2.2342 & 0.8260 & 6.2297 & 4.1691 & 1.2052 & 0.7129 & 0.9198 \\
+$(\log(n+2))^{-2}$ & 64 & 4.0911 & 0.8849 & 12.1469 & 8.0307 & 1.3451 & 0.7661 & 1.0735 \\
+$(\log(n+2))^{-2}$ & 256 & 7.1593 & 1.1580 & 23.8957 & 14.2288 & 1.5691 & 0.9037 & 1.2106 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Separation Constructions: Proof of Theorem 1.4}
+
+\subsection{Non-closed kernel for a dense non-\texorpdfstring{$\ell^2$}{l2} operator}
+
+\begin{proof}[Proof of Theorem 1.4(1)]
+Put $\sigma(u) = (u^{-1/2} - 4)\,\mathbf{1}_{(0, 1/4)}(u)$ and define
+\begin{equation*}
+g(t) = \sigma\left(\tfrac{1}{4} - t\right) + \sigma\left(t - \tfrac{3}{4}\right), \qquad
+a_n = \int_0^1 g(t) \cos(2\pi n t)\,dt \quad (n \ge 1). \tag{31}
+\end{equation*}
+
+Because $\int_0^{1/4} u^{-1/2}\,du = 1 = \int_0^{1/4} 4\,du$, it follows that $g \in L^1(I)$,
+$\int_0^1 g(t)\,dt = 0$, $g(1-t) = g(t)$ for all $t \in \mathbb{R}$, and $g(t) = 0$ on
+$[1/4, 3/4]$. Using evenness and zero mean, the cosine partial sums equal the Dirichlet integral
+\begin{equation*}
+S_N(a,\theta)
+= \int_0^1 g(t)\,\frac{\sin((2N+1)\pi(\theta - t))}{\sin(\pi(\theta - t))}\,dt, \tag{32}
+\end{equation*}
+
+so $S_N(a,\phi) - g(\phi) = \int_0^1 \frac{g(t) - g(\phi)}{\sin(\pi(\phi - t))}\,
+\sin((2N+1)\pi(\phi - t))\,dt$ for every $\phi \in (0,1)$. Around any $\phi \in (0,1) \setminus
+\{1/4, 3/4\}$, $g$ is locally Lipschitz (with $|u_1^{-1/2} - u_2^{-1/2}| \le |u_1 - u_2| /
+(2\eta^{3/2})$ on $[\eta, 1/4)$, and $g = 0$ on $(1/4, 3/4)$), so the quotient
+$t \mapsto (g(t) - g(\phi))/\sin(\pi(\phi - t))$ lies in $L^1(I)$. By the Riemann--Lebesgue lemma
+for $\sin((2N+1)\pi(\phi - t))$ (proved from Bessel's inequality for bounded truncations multiplied
+by $e^{-i\pi t}$), $S_N(a,\phi) \to g(\phi)$ for all $\phi \in (0,1) \setminus \{1/4, 3/4\}$. By
+Theorem 1.1(2), $\mathcal{D}(A_a)$ is dense in $L^2(\mathbb{R})$ and $s = g$ almost everywhere on
+$I$. If $a$ belonged to $\ell^2$, then $s$ and hence $g$ would lie in $L^2(I)$ with
+$S = \int_I g^2 < \infty$; since $g(1/4 - u)^2 = (u^{-1/2} - 4)^2 \ge \frac{1}{8} u^{-1} - 16$ on
+$(0, 1/4)$, integrating over $u \in (\delta, 1/4)$ at $\delta = e^{-(8 S + 36)} < 1/4$ gives
+$\log(1/(4\delta)) \le 8 S + 32$, contradicting $\log(1/(4\delta)) = 8 S + 36 - \log 4 > 8 S + 34$.
+Thus $a \notin \ell^2$.
+
+Suppose $\ker(A_a)$ were closed; by (6), let $C \ge 0$ satisfy $S_*(a,\theta) \le C$ for almost
+every $\theta \in \Omega$ with $s(\theta) = 0$. Fix an integer $N \ge 64$ with
+$\sqrt{N}/128 - 404 > C$. Since $s = g = 0$ almost everywhere on the interval
+$J_N = (1/4 + 1/(1024 N), 1/4 + 1/(512 N)) \subset (1/4, 3/4)$, pick $\theta = 1/4 + \varepsilon
+\in J_N$ with $|S_N(a,\theta)| \le C$, so $1/(1024 N) < \varepsilon < 1/(512 N)$. Put
+$\omega = (2N+1)\pi$ and $K(w) = \sin(\omega w)/\sin(\pi w)$. Substituting $u = 1/4 - t$ on
+$(0, 1/4)$ and $u = t - 3/4$ on $(3/4, 1)$ in (32) gives
+\begin{equation*}
+S_N(a,\theta)
+= \int_0^{1/4} u^{-1/2} K(\varepsilon + u)\,du
+  - 4 \int_0^{1/4} K(\varepsilon + u)\,du
+  + \int_0^{1/4} (u^{-1/2} - 4) K\left(\tfrac{1}{2} + \varepsilon + u\right) du. \tag{33}
+\end{equation*}
+
+In the third integral, $1/2 + \varepsilon + u \in (1/2, 25/32)$ gives $\sin(\pi w) \ge 1/2$ and
+$|K| \le 2$, so its modulus is at most $4$. In the second integral, integrating
+$W(u) = \omega^{-1}(\cos(\omega\varepsilon) - \cos(\omega(\varepsilon + u)))$ by parts against the
+decreasing profile $\phi(u) = (\sin(\pi(\varepsilon + u)))^{-1}$ bounds
+$4 |\int_0^{1/4} K(\varepsilon + u)\,du| \le 4 \cdot (2/\omega)\,\phi(0)$ up to the same constant:
+since $\phi(0) \le (2\varepsilon)^{-1} < 512 N$ and $2/\omega \le 1/(3 N)$ (using $\pi > 31/10$,
+verified via $\cos(\pi/6) = 1 - 2\sin^2(\pi/12) = \sqrt{3}/2$), the second term has modulus at most
+$400$. For the first integral in (33), put $\psi(u) = u^{-1/2}\phi(u)$ (positive and decreasing on
+$(0, 1/4]$) and $d = \pi/\omega = 1/(2N+1)$, and decompose $(0, 1/4]$ at $u_0 = d - \varepsilon$
+(or near $0$), $d$, and $u_1 = 2 d - \varepsilon$:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item On $(0, d - \varepsilon]$, $\sin(\omega(\varepsilon + u)) \ge 0$; on $[d - \varepsilon, d]$ of length $\varepsilon < 1/(512 N)$, one has $u \ge 1/(4 N)$ and $\psi(u) \le 4 N^{3/2}$, so the possible negative contribution is at least $-\varepsilon \cdot 4 N^{3/2} \ge -\sqrt{N}/128$.
+\item On $[u_1, 1/4]$, integrating by parts with the nonnegative primitive $\tilde{W}(u) = \omega^{-1}(1 - \cos(\omega(\varepsilon + u))) \ge 0$ (vanishing at $u_1$ since $\omega(\varepsilon + u_1) = 2\pi$) and using $\psi'(u) \le 0$ yields $\int_{u_1}^{1/4} \psi(u) \sin(\omega(\varepsilon + u))\,du \ge 0$.
+\item Pairing $(0, d - \varepsilon]$ with $(d, u_1]$ via $v \mapsto v + d$ turns their sum into $\int_0^{d - \varepsilon} (\psi(v) - \psi(v+d)) \sin(\omega(\varepsilon + v))\,dv$ with everywhere nonnegative integrand. On the subinterval $v \in [1/(8 N), 1/(4 N)]$ of length $1/(8 N)$, one has $v^{-1/2} \ge 2\sqrt{N}$, $(v+d)^{-1/2} \le \frac{3}{2}\sqrt{N}$ (as $v + d \ge 11/(24 N) > 4/(9 N)$), $\phi(v) \ge N/2$ (as $\sin(\pi(\varepsilon + v)) \le 129\pi/(512 N) \le 2/N$), $\phi(v+d) \le \phi(v)$, and $\omega(\varepsilon + v) \in [\pi/4, 3\pi/4]$ where $\sin(\omega(\varepsilon + v)) \ge 1/2$. Thus the integrand is at least $\frac{1}{8} N^{3/2}$, giving integral at least $\frac{1}{64}\sqrt{N}$.
+
+\end{enumerate}
+Adding the three estimates gives $\int_0^{1/4} u^{-1/2} K(\varepsilon + u)\,du \ge \sqrt{N}/128$,
+hence $S_N(a,\theta) \ge \sqrt{N}/128 - 404 > C$, contradicting $|S_N(a,\theta)| \le C$. Thus
+$\ker(A_a)$ is not closed, and neither is $\mathcal{G}(A_a)$.
+\end{proof}
+
+\subsection{Separation of symmetric and separate closedness}
+
+\begin{proof}[Proof of Theorem 1.4(2)]
+Split $a = b^{(1)} + b^{(2)}$, where $b^{(1)}_{4m+1} = 1/(m+1)$,
+$b^{(1)}_{4m+3} = -1/(m+1)$ ($m \ge 0$), $b^{(1)}_n = 0$ otherwise, and $b^{(2)}_{4m} = (-1)^m
+m^{-1/2}$ ($m \ge 1$), $b^{(2)}_n = 0$ otherwise. Since $\sum_{m=1}^{\infty} a_{4m}^2 =
+\sum_{m=1}^{\infty} m^{-1} = \infty$, it follows that $a \notin \ell^2$. Writing $p^{(\alpha)}_k =
+k^{-\alpha}$, direct block summation yields
+\begin{equation*}
+E_{4M}(b^{(1)}, \theta)
+= -2 i \sin(2\pi\theta)\,e^{-4\pi i \theta}\,E_M(p^{(1)}, 4\theta), \qquad
+E_N(b^{(2)}, \theta)
+= E_{\lfloor N/4 \rfloor}\left(p^{(1/2)}, 4\theta + \tfrac{1}{2}\right), \tag{34}
+\end{equation*}
+
+with remainder $|E_N(b^{(1)}, \theta) - E_{4\lfloor N/4 \rfloor}(b^{(1)}, \theta)| \le
+2/(\lfloor N/4 \rfloor + 1)$. Let $u_1(\theta) = 4\theta - \lfloor 4\theta \rfloor$,
+$u_2(\theta) = (4\theta + 1/2) - \lfloor 4\theta + 1/2 \rfloor$, and
+$\Omega = (0,1) \setminus \{k/8 : 1 \le k \le 7\}$, so $|I \setminus \Omega| = 0$ and both
+$u_1(\theta), u_2(\theta) \in (0,1)$ on $\Omega$. Denoting by $e^{(1)}$ and $e^{(1/2)}$ the
+exponential symbols of $p^{(1)}$ and $p^{(1/2)}$ on $(0,1)$, (20) and (34) show that $(\Omega, e)$
+with $e = e_1 + e_2$, $e_1(\theta) = -2 i \sin(2\pi\theta) e^{-4\pi i \theta} e^{(1)}(u_1(\theta))$,
+$e_2(\theta) = e^{(1/2)}(u_2(\theta))$, is a maximal separate local-$L^2$ symbol for $a$, and
+$(\Omega, 2\,\mathrm{Re}\,e)$ is a maximal local-$L^2$ cosine symbol. Hence both $\mathcal{D}(A_a)$
+and $\mathcal{D}_{\mathrm{sep}}(A_a)$ are dense.
+
+Taking twice the real part of the first identity in (34) yields
+\begin{equation*}
+S_{4M}(b^{(1)}, \theta)
+= -4 \sin(2\pi\theta)\,\bigl(
+  \sin(4\pi\theta)\,\mathrm{Re}\,E_M(p^{(1)}, 4\theta)
+  - \cos(4\pi\theta)\,\mathrm{Im}\,E_M(p^{(1)}, 4\theta)
+\bigr). \tag{35}
+\end{equation*}
+
+Since $|\mathrm{Im}\,E_M(p^{(1)}, 4\theta)| \le 1 + \pi$ and $|\sin(4\pi\theta)\,
+\mathrm{Re}\,E_M(p^{(1)}, 4\theta)| \le \sin(\pi u_1(\theta))\,|E_M(p^{(1)}, u_1(\theta))| \le 2$
+by (20), it follows that $|S_N(b^{(1)}, \theta)| \le 32$ for all $N, \theta$ and
+$|2\,\mathrm{Re}\,e_1(\theta)| \le 32$ on $\Omega$. For $p^{(1/2)}$, (19), (22), and (23) give
+$2\,\mathrm{Re}\,e^{(1/2)}(u) \ge \frac{1}{4}\sqrt{K+1} - 4$ whenever $\min(u, 1-u) \le 1/(4 K)$,
+and hence $|E_M(p^{(1/2)}, u)| \le 80 (1 + |2\,\mathrm{Re}\,e^{(1/2)}(u)|)$ for all $u \in (0,1)$
+and $M \ge 0$. Combining this with $|S_N(b^{(1)}, \theta)| \le 32$ gives
+$S_*(a,\theta) \le 6000 (1 + |2\,\mathrm{Re}\,e(\theta)|)$ on $\Omega$, so $\mathcal{G}(A_a)$ and
+$\ker(A_a)$ are closed by (5) and Theorem 1.1(1).
+
+Next, whenever $\min(u_1(\theta), 1 - u_1(\theta)) \le 1/4$, the phase shift forces
+$u_2(\theta) \in [1/4, 3/4]$, where $|E_N(b^{(2)}, \theta)| \le 2$ and $|e_2(\theta)| \le 2$ by
+(20), while (27) for $p^{(1)}$ yields $|E_N(b^{(1)}, \theta)| \le 20002 + 10000 |e_1(\theta)|$;
+whereas if $\min(u_1(\theta), 1 - u_1(\theta)) > 1/4$, then $|E_N(b^{(1)}, \theta)| \le 6$ and $|e_1(\theta)|
+\le 4$, while $|E_N(b^{(2)}, \theta)| \le 80 (1 + 2|e_2(\theta)|)$. Thus $E_*(a,\theta) \le 50000
+(1 + |e(\theta)|)$ on $\Omega$, and both $\mathcal{G}(A_a^{+})$ and $\mathcal{G}(A_a^{-})$ are
+closed by (9).
+
+To prove that $\mathcal{G}(A_a^{\mathrm{sep}})$ is not closed, suppose (7) held with constant
+$C \ge 0$. Let $M = \lceil e^{74 C + 10} \rceil + 16$ and choose $\theta \in \Omega$ with $1/4 + 1/(256 M) < \theta < 1/4 + 1/(128 M)$. Then $u_1(\theta) = 4(\theta - 1/4) \in (1/(64 M), 1/(32 M))$, so
+$|E_N(b^{(2)}, \theta)| \le 2$, $|e_2(\theta)| \le 2$, and $|2\,\mathrm{Re}\,e(\theta)| \le 32 + 4
+= 36$, giving $|E_{4M}(a,\theta)| \le 37 C$. Yet $\sin(2\pi\theta) \ge 1/2$ and
+$\mathrm{Re}\,E_M(p^{(1)}, u_1(\theta)) \ge \frac{1}{2} \sum_{k=1}^M k^{-1} \ge \frac{1}{2}\log M$,
+so $|E_{4M}(b^{(1)}, \theta)| \ge \frac{1}{2}\log M$ and $|E_{4M}(a,\theta)| \ge \frac{1}{2}\log M
+- 2 > 37 C$, a contradiction.
+
+Finally, for $\ker(A_a^{\mathrm{sep}})$, let $\theta \in \Omega$ satisfy
+$2\,\mathrm{Re}\,e(\theta) = 0$. Writing $m_j = \min(u_j(\theta), 1 - u_j(\theta))$ ($j = 1, 2$),
+if $m_2 \le 1/90000$, applying the lower bound $\frac{1}{4}\sqrt{K+1} - 4$ with $K = 22500$ gives
+$2\,\mathrm{Re}\,e_2(\theta) \ge \frac{1}{4}\sqrt{22501} - 4 > \frac{150}{4} - 4 = 33.5 > 32 \ge
+|2\,\mathrm{Re}\,e_1(\theta)|$, contradicting $2\,\mathrm{Re}\,e(\theta) = 0$. If instead
+$m_2 > 1/90000$ and $m_1 \le 1/160000$, then $|u_2(\theta) - 1/2| \le 1/160000$; evaluating
+the alternating partial sum $E_{36}(p^{(1/2)}, 1/2)$ with tail bound (20) gives
+$2\,\mathrm{Re}\,e_2(\theta) \in [-51/20, -1/2]$. Writing $4\theta = r + \delta$ with
+$r \in \{0,1,2,3,4\}$ and $|\delta| = m_1$: for even $r$, $|\sin(2\pi\theta)| \le \frac{\pi}{2} m_1$
+and $|e^{(1)}(u_1(\theta))| \le 5/(2\sqrt{m_1})$ (truncating at $\lfloor m_1^{-1/2} \rfloor$), so
+$|2\,\mathrm{Re}\,e_1(\theta)| < 1/4 < 1/2 \le |2\,\mathrm{Re}\,e_2(\theta)|$; for odd $r$,
+$|\sin(2\pi\theta)| \ge 99/100$, $|\cos(\pi\delta)| \ge 99/100$, $|\sin(\pi\delta)\,
+\mathrm{Re}\,e^{(1)}(u_1(\theta))| < 3/100$, and $\mathrm{Im}\,e^{(1)}(m_1) \ge 7/10$ (summing
+$k^{-1}\sin(k t)$ at $t = 2\pi m_1$ up to $\lfloor 2/t \rfloor$ via $\sin x \ge x - x^3/6$ and
+bounding the tail past $\lfloor \pi/t \rfloor$ by (20) and $\pi > 31/10$), giving
+$|2\,\mathrm{Re}\,e_1(\theta)| > 26/10 > 51/20 \ge |2\,\mathrm{Re}\,e_2(\theta)|$. Both cases
+contradict $2\,\mathrm{Re}\,e(\theta) = 0$. Hence $m_2 > 1/90000$ and $m_1 > 1/160000$ on the zero
+set of $2\,\mathrm{Re}\,e$, where (20) gives $E_*(a,\theta) \le 205002$, and (8) implies that
+$\ker(A_a^{\mathrm{sep}})$ is closed.
+\end{proof}
+
+\subsection{Bounded closure without closedness in \texorpdfstring{$\ell^2 \setminus \ell^1$}{l2 without l1}}
+
+\begin{proof}[Proof of Theorem 1.4(3)]
+In (11), put $L_k = 2^{k^3}$ and denote the $k$-th summand by
+$t_k(n)$ ($k \ge 1$), supported in $[3 L_k, 5 L_k]$. Since $(k+1)^3 \ge k^3 + 7$ and $5 < 3 \cdot
+2^7$, the supports of $t_k$ are pairwise disjoint, so $\sum_{n=1}^{\infty} a_n^2 =
+\sum_{k=1}^{\infty} 2 k^{-4} \sum_{r=1}^{L_k} r^{-2} \le 4 \sum_{k=1}^{\infty} k^{-4} < \infty$,
+whereas $\sum_{n=1}^{5 L_K} |a_n| = \sum_{k=1}^K 2 k^{-2} \sum_{r=1}^{L_k} r^{-1} \ge \sum_{k=1}^K
+k \to \infty$ (using $\sum_{r=1}^{2^p} r^{-1} \ge 1 + p/2$). Hence $a \in \ell^2 \setminus \ell^1$,
+and $\mathcal{D}(A_a)$ is dense by Theorem 1.1(2). Pairing $4 L_k - r$ with $4 L_k + r$ yields
+\begin{equation*}
+2 \sum_{n=3 L_k}^{5 L_k} t_k(n) \cos(2\pi n \theta)
+= \frac{4 \sin(8\pi L_k \theta)}{k^2} \sum_{r=1}^{L_k} \frac{\sin(2\pi r \theta)}{r}, \tag{36}
+\end{equation*}
+
+bounded uniformly by $4(1 + \pi)/k^2$, so $|S_{5 L_K}(a,\theta)| \le M_0 = 4(1 + \pi)
+\sum_{k=1}^{\infty} k^{-2} < \infty$ for all $K \ge 1$ and $\theta \in \mathbb{R}$. Local-$L^2$
+convergence along $N_K = 5 L_K$ implies $|s(\theta)| \le M_0$ almost everywhere on $\Omega$, so
+$\overline{\mathcal{G}(A_a)}$ is everywhere defined and bounded by Theorem 1.1(3). At the midpoint
+$N'_k = 4 L_k$, however, every $\theta \in (0, 1/(32 L_k))$ and $3 L_k \le n < 4 L_k$ satisfy
+$\cos(2\pi n \theta) \ge 1/2$, so $2 \sum_{n=3 L_k}^{4 L_k} t_k(n) \cos(2\pi n \theta) \ge k^{-2}
+\sum_{r=1}^{L_k} r^{-1} \ge k/2$ and $S_{4 L_k}(a,\theta) \ge k/2 - M_0$. Since $|s(\theta)| \le
+M_0$ almost everywhere and $(0, 1/(32 L_k))$ has positive measure for every $k \ge 1$, (5) fails;
+thus $\mathcal{G}(A_a)$ is not closed and not everywhere defined.
+\end{proof}
+
+\section{Absolute Convergence Domains: Proof of Theorem 1.5}
+
+\subsection{Pointwise-almost-everywhere absolute convergence}
+
+\begin{proof}[Proof of Theorem 1.5(1)]
+\textbf{Part A ($a \in \ell^2$).} Set $A_2 = (\sum_{n=1}^{\infty} a_n^2)^{1/2} < \infty$. For any
+$f \in L^2(\mathbb{R})$, (12) and Tonelli's theorem imply $\sum_{k \in \mathbb{Z}} f(x+k)^2 <
+\infty$ for almost every $x \in \mathbb{R}$, so Cauchy--Schwarz gives
+\begin{equation*}
+\sum_{n=1}^{\infty} |a_n| (|f(x+n)| + |f(x-n)|)
+\le 2 A_2 \left(\sum_{k \in \mathbb{Z}} f(x+k)^2\right)^{1/2} < \infty
+\qquad \text{for a.e. } x \in \mathbb{R}. \tag{37}
+\end{equation*}
+
+By (17), $S_N(a,\cdot)$ converges in $L^2(I)$ to $s \in L^2(I)$ with $(\Omega, s) = (I, s)$. For
+every $q \in L^2(\mathbb{R})$ and $k \in \mathbb{Z}$, the inverse Fourier slice identity
+$\int_I (\mathcal{Z} q)(u,\theta) e_{-k}(\theta)\,d\theta = q(u+k)$ holds for almost every $u \in
+I$. Hence for almost every $u \in I$, Cauchy--Schwarz in $L^2(I)$ yields
+$\int_I S_N(a,\theta) (\mathcal{Z} f)(u,\theta) e_{-k}(\theta)\,d\theta \to \int_I s(\theta)
+(\mathcal{Z} f)(u,\theta) e_{-k}(\theta)\,d\theta$, while the left-hand side equals the pointwise
+partial sum $h_{f,N}(u+k) = \sum_{n=1}^N a_n (f(u+k+n) + f(u+k-n))$, which converges almost
+everywhere to $h_f(u+k)$ by (37). If $(f,g) \in \overline{\mathcal{G}(A_a)}$, then $\mathcal{Z} g =
+s\,\mathcal{Z} f$ by Lemma 2.2(2), so $g(u+k) = h_f(u+k)$ for almost every $u \in I$ and every
+$k \in \mathbb{Z}$, giving $(f,g) \in \mathcal{G}(A_a^{\mathrm{abs}})$. Conversely, if
+$(f,g) \in \mathcal{G}(A_a^{\mathrm{abs}})$, then $g(u+k) = h_f(u+k)$ gives
+$\int_I ((\mathcal{Z} g)(u,\theta) - s(\theta)(\mathcal{Z} f)(u,\theta)) e_{-k}(\theta)\,d\theta =
+0$ for all $k \in \mathbb{Z}$ and almost every $u \in I$. Since
+$w_u(\theta) = (\mathcal{Z} g)(u,\theta) - s(\theta)(\mathcal{Z} f)(u,\theta)$ belongs to
+$L^1_{\mathbb{C}}(I)$, uniform density of trigonometric polynomials in
+$C(\mathbb{R}/\mathbb{Z}, \mathbb{C})$ forces $\int_I w_u \psi\,d\theta = 0$ for all continuous
+$1$-periodic $\psi$, hence equality of the finite measures $(\mathrm{Re}\,w_u)_{+} d\mu_I =
+(\mathrm{Re}\,w_u)_{-} d\mu_I$ and $(\mathrm{Im}\,w_u)_{+} d\mu_I = (\mathrm{Im}\,w_u)_{-} d\mu_I$,
+so $w_u = 0$ almost everywhere. Thus $\mathcal{Z} g = s\,\mathcal{Z} f$ almost everywhere on $Q$
+and $(f,g) \in \overline{\mathcal{G}(A_a)}$. Hence $\mathcal{G}(A_a^{\mathrm{abs}}) =
+\overline{\mathcal{G}(A_a)}$ is closed and $\mathcal{D}_{\mathrm{abs}}(A_a)$ is dense.
+
+\textbf{Part B (nonincreasing $a_n \ge 0$, $a \notin \ell^2$).} Suppose $a_n \ge 0$, $a_{n+1} \le a_n$
+for $n \ge 1$, and $\sum_{n=1}^{\infty} a_n^2 = \infty$. Choose integers $0 = N_0 < N_1 < N_2 <
+\ldots$ such that $\sigma_j = \sum_{n=N_j+1}^{N_{j+1}} a_n^2 \ge 2^j$ for all $j \ge 0$, and put
+$v_n = a_n / \sigma_j$ for $N_j < n \le N_{j+1}$. Then $\sum_{n=1}^{\infty} v_n^2 =
+\sum_{j=0}^{\infty} \sigma_j^{-1} \le 2$, whereas $\sum_{n=N_j+1}^{N_{j+1}} a_n v_n = 1$ for every
+$j \ge 0$, so $\sum_{n=1}^{\infty} a_n v_n = \infty$. Set $d_k = (-1)^k v_k$ for $k \ge 1$ and
+$d_k = 0$ for $k \le 0$, with finite truncations $d^{(M)}_k = d_k\,\mathbf{1}_{[1, M]}(k)$
+satisfying $\Vert d^{(M)} - d\Vert _{\ell^2(\mathbb{Z})} \to 0$ as $M \to \infty$. Because $a_n$ is
+nonnegative and nonincreasing, $b_m = a_{m+1} - a_{m+2} \ge 0$ satisfies $\sum_{m=0}^{\infty} b_m
+\le a_1$. Define linear operators $C, G : \ell^2(\mathbb{Z}) \to \ell^2(\mathbb{Z})$ by
+$(C w)_k = w_k - w_{k-1}$ and
+\begin{equation*}
+(G w)_k = -a_1 w_k + a_1 w_{k-1}
+  + \sum_{m=0}^{\infty} b_m w_{k+m+1}
+  - \sum_{m=0}^{\infty} b_m w_{k-m-2}. \tag{38}
+\end{equation*}
+
+By Cauchy--Schwarz and Fubini ($\ell^1 * \ell^2 \subseteq \ell^2$),
+$\Vert C w\Vert _{\ell^2}^2 \le 4 \Vert w\Vert _{\ell^2}^2$ and
+$\Vert G w\Vert _{\ell^2}^2 \le 16 a_1^2 \Vert w\Vert _{\ell^2}^2$ for all
+$w \in \ell^2(\mathbb{Z})$. For every finitely supported $w$ (in particular $w = d^{(M)}$), Abel
+summation gives $\sum_{n=1}^{\infty} a_n ((C w)_{k+n} + (C w)_{k-n}) = (G w)_k$ for all
+$k \in \mathbb{Z}$, with only finitely many nonzero terms. Embedding $\ell^2(\mathbb{Z})$
+isometrically into $L^2(\mathbb{R})$ via unit-step functions $\mathcal{S}(w)(x) = w_{\lfloor x
+\rfloor}$, the pairs $(f_M, g_M) = (\mathcal{S}(C d^{(M)}), \mathcal{S}(G d^{(M)}))$ lie in
+$\mathcal{G}(A_a^{\mathrm{abs}})$ and converge in $L^2(\mathbb{R})^2$ to
+$(f,g) = (\mathcal{S}(C d), \mathcal{S}(G d))$. Yet for almost every $x \in [0,1)$ and every
+$n \ge 1$, $|f(x+n)| = |(-1)^n v_n - (-1)^{n-1} v_{n-1}| = v_n + v_{n-1} \ge v_n$, so
+$\sum_{n=1}^{\infty} |a_n| (|f(x+n)| + |f(x-n)|) \ge \sum_{n=1}^{\infty} a_n v_n = \infty$. Hence
+$(f,g) \notin \mathcal{G}(A_a^{\mathrm{abs}})$, and $\mathcal{G}(A_a^{\mathrm{abs}})$ is not
+closed.
+\end{proof}
+
+\subsection{Norm-absolute convergence in \texorpdfstring{$L^2(\mathbb{R})$}{L2(R)}}
+
+\begin{proof}[Proof of Theorem 1.5(2)]
+Since $\Vert a_n U_{\pm n} f\Vert = |a_n|\,\Vert f\Vert $, summability of
+$(|a_n|)_{n \ge 1}$ gives $\mathcal{D}_{\mathrm{norm}}(A_a) = L^2(\mathbb{R})$ (hence dense), whereas
+divergence forces $\Vert f\Vert = 0$ for every $f \in \mathcal{D}_{\mathrm{norm}}(A_a)$, so
+$\mathcal{D}_{\mathrm{norm}}(A_a) = \{0\}$ (not dense since $\mathbf{1}_{[0,1)} \ne 0$ in
+$L^2(\mathbb{R})$). Completeness of $L^2(\mathbb{R})$ turns absolute convergence of
+$\sum_{n=1}^{\infty} a_n U_{\pm n} f$ into convergence of $L_N(a) f$ and $R_N(a) f$, yielding
+$\mathcal{D}_{\mathrm{norm}}(A_a) \subseteq \mathcal{D}_{\mathrm{sep}}(A_a) \subseteq
+\mathcal{D}(A_a)$.
+\end{proof}
+
+\section{Formalization}
+
+All definitions, auxiliary lemmas, and the 16 exported theorems (with zero unproved assumptions and
+depending only on propositional extensionality, classical choice, and quotient soundness) are
+formally verified in Lean with Mathlib in \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean}. Table 2 lists all 38 public
+definitions and all 16 exported theorems in strictly ascending line order.
+
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{}p{0.34\textwidth}lp{0.25\textwidth}p{0.29\textwidth}@{}}
+\caption{Public definitions and exported theorems in \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean}.} \\
+\hline
+\textbf{Declaration} & \textbf{Kind} & \textbf{Summary} & \textbf{Line} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Declaration} & \textbf{Kind} & \textbf{Summary} & \textbf{Line} \\
+\hline
+\endhead
+\hline
+\endfoot
+\raggedright\arraybackslash \leandecl{Real\allowbreak{}L2} & \texttt{abbrev} & \raggedright\arraybackslash Real Hilbert space $L^2(\mathbb{R})$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}17} \\
+\raggedright\arraybackslash \leandecl{shift\allowbreak{}L2} & \texttt{def} & \raggedright\arraybackslash Integer shift $U_k$ on $L^2(\mathbb{R})$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}21} \\
+\raggedright\arraybackslash \leandecl{left\allowbreak{}Par\allowbreak{}tial\allowbreak{}Sum} & \texttt{def} & \raggedright\arraybackslash Left partial sum $L_N(a) f$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}26} \\
+\raggedright\arraybackslash \leandecl{right\allowbreak{}Par\allowbreak{}tial\allowbreak{}Sum} & \texttt{def} & \raggedright\arraybackslash Right partial sum $R_N(a) f$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}30} \\
+\raggedright\arraybackslash \leandecl{par\allowbreak{}tial\allowbreak{}Sum} & \texttt{def} & \raggedright\arraybackslash Symmetric partial sum $S_N(a) f$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}35} \\
+\raggedright\arraybackslash \leandecl{oper\allowbreak{}ator\allowbreak{}Graph} & \texttt{def} & \raggedright\arraybackslash Symmetric graph $\mathcal{G}(A_a)$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}40} \\
+\raggedright\arraybackslash \leandecl{oper\allowbreak{}ator\allowbreak{}Do\allowbreak{}main} & \texttt{def} & \raggedright\arraybackslash Symmetric domain $\mathcal{D}(A_a)$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}44} \\
+\raggedright\arraybackslash \leandecl{oper\allowbreak{}ator\allowbreak{}Ker\allowbreak{}nel} & \texttt{def} & \raggedright\arraybackslash Kernel $\ker(A_a)$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}48} \\
+\raggedright\arraybackslash \leandecl{sep\allowbreak{}Oper\allowbreak{}ator\allowbreak{}Graph} & \texttt{def} & \raggedright\arraybackslash Separate operator graph & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}53} \\
+\raggedright\arraybackslash \leandecl{sep\allowbreak{}Oper\allowbreak{}ator\allowbreak{}Do\allowbreak{}main} & \texttt{def} & \raggedright\arraybackslash Separate operator domain & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}60} \\
+\raggedright\arraybackslash \leandecl{sep\allowbreak{}Oper\allowbreak{}ator\allowbreak{}Ker\allowbreak{}nel} & \texttt{def} & \raggedright\arraybackslash Separate operator kernel & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}64} \\
+\raggedright\arraybackslash \leandecl{left\allowbreak{}Oper\allowbreak{}ator\allowbreak{}Graph} & \texttt{def} & \raggedright\arraybackslash Left one-sided graph & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}69} \\
+\raggedright\arraybackslash \leandecl{right\allowbreak{}Oper\allowbreak{}ator\allowbreak{}Graph} & \texttt{def} & \raggedright\arraybackslash Right one-sided graph & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}74} \\
+\raggedright\arraybackslash \leandecl{abs\allowbreak{}Oper\allowbreak{}ator\allowbreak{}Graph} & \texttt{def} & \raggedright\arraybackslash Pointwise absolute graph & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}81} \\
+\raggedright\arraybackslash \leandecl{abs\allowbreak{}Oper\allowbreak{}ator\allowbreak{}Do\allowbreak{}main} & \texttt{def} & \raggedright\arraybackslash Pointwise absolute domain & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}90} \\
+\raggedright\arraybackslash \leandecl{norm\allowbreak{}Abs\allowbreak{}Do\allowbreak{}main} & \texttt{def} & \raggedright\arraybackslash Norm-absolute domain & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}95} \\
+\raggedright\arraybackslash \leandecl{Is\allowbreak{}Symmetric\allowbreak{}Graph} & \texttt{def} & \raggedright\arraybackslash Graph symmetry predicate & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}100} \\
+\raggedright\arraybackslash \leandecl{Is\allowbreak{}Closable\allowbreak{}Graph} & \texttt{def} & \raggedright\arraybackslash Graph closability predicate & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}106} \\
+\raggedright\arraybackslash \leandecl{Is\allowbreak{}Bounded\allowbreak{}Everywhere\allowbreak{}Graph} & \texttt{def} & \raggedright\arraybackslash Everywhere-bounded graph & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}110} \\
+\raggedright\arraybackslash \leandecl{cosine\allowbreak{}Par\allowbreak{}tial\allowbreak{}Sum} & \texttt{def} & \raggedright\arraybackslash Cosine sum $S_N(a,\theta)$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}116} \\
+\raggedright\arraybackslash \leandecl{cosine\allowbreak{}Maximal} & \texttt{def} & \raggedright\arraybackslash Cosine maximal function & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}121} \\
+\raggedright\arraybackslash \leandecl{exp\allowbreak{}Par\allowbreak{}tial\allowbreak{}Sum} & \texttt{def} & \raggedright\arraybackslash Exponential sum $E_N(a,\theta)$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}126} \\
+\raggedright\arraybackslash \leandecl{exp\allowbreak{}Maximal} & \texttt{def} & \raggedright\arraybackslash Exponential maximal function & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}131} \\
+\raggedright\arraybackslash \leandecl{pointwise\allowbreak{}Conv\allowbreak{}Set} & \texttt{def} & \raggedright\arraybackslash Pointwise convergence set & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}136} \\
+\raggedright\arraybackslash \leandecl{Is\allowbreak{}Local\allowbreak{}L2\allowbreak{}Set} & \texttt{def} & \raggedright\arraybackslash Local-$L^2$ cosine set & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}141} \\
+\raggedright\arraybackslash \leandecl{Has\allowbreak{}Local\allowbreak{}L2\allowbreak{}Symbol} & \texttt{def} & \raggedright\arraybackslash Maximal local-$L^2$ symbol & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}152} \\
+\raggedright\arraybackslash \leandecl{Is\allowbreak{}Sep\allowbreak{}Local\allowbreak{}L2\allowbreak{}Set} & \texttt{def} & \raggedright\arraybackslash Separate local-$L^2$ set & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}163} \\
+\raggedright\arraybackslash \leandecl{Has\allowbreak{}Sep\allowbreak{}Local\allowbreak{}L2\allowbreak{}Symbol} & \texttt{def} & \raggedright\arraybackslash Maximal separate symbol & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}173} \\
+\raggedright\arraybackslash \leandecl{Is\allowbreak{}Con\allowbreak{}vex\allowbreak{}Null\allowbreak{}Seq} & \texttt{def} & \raggedright\arraybackslash Convex null predicate & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}185} \\
+\raggedright\arraybackslash \leandecl{cesaro\allowbreak{}Excess} & \texttt{def} & \raggedright\arraybackslash Ces\`aro excess $D_M(a)$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}191} \\
+\raggedright\arraybackslash \leandecl{Has\allowbreak{}Bounded\allowbreak{}Cesaro\allowbreak{}Ratio} & \texttt{def} & \raggedright\arraybackslash Bounded Ces\`aro ratio & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}195} \\
+\raggedright\arraybackslash \leandecl{Has\allowbreak{}Subunit\allowbreak{}Tail\allowbreak{}Ratio} & \texttt{def} & \raggedright\arraybackslash Subunit tail ratio & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}199} \\
+\raggedright\arraybackslash \leandecl{power\allowbreak{}Seq} & \texttt{def} & \raggedright\arraybackslash Power sequence $n^{-\alpha}$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}204} \\
+\raggedright\arraybackslash \leandecl{inv\allowbreak{}Log\allowbreak{}Pow\allowbreak{}Seq} & \texttt{def} & \raggedright\arraybackslash Sequence $(\log(n+2))^{-\beta}$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}208} \\
+\raggedright\arraybackslash \leandecl{inv\allowbreak{}Log\allowbreak{}Seq} & \texttt{def} & \raggedright\arraybackslash Sequence $1/\log(n+2)$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}212} \\
+\raggedright\arraybackslash \leandecl{bound\allowbreak{}ed\allowbreak{}Non\allowbreak{}L1\allowbreak{}Seq} & \texttt{def} & \raggedright\arraybackslash Sequence $\sin(n)/n$ & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}217} \\
+\raggedright\arraybackslash \leandecl{fejer\allowbreak{}Bounded\allowbreak{}Closure\allowbreak{}Seq} & \texttt{def} & \raggedright\arraybackslash Fej\'er packet sequence (11) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}222} \\
+\raggedright\arraybackslash \leandecl{sep\allowbreak{}Split\allowbreak{}Seq} & \texttt{def} & \raggedright\arraybackslash Split sequence in Theorem 1.4(2) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}233} \\
+\raggedright\arraybackslash \leandecl{oper\allowbreak{}ator\allowbreak{}Graph\_\allowbreak{}symmetric\_\allowbreak{}and\_\allowbreak{}closable} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.1(1) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}2313} \\
+\raggedright\arraybackslash \leandecl{local\allowbreak{}L2\allowbreak{}Symbol\_\allowbreak{}and\_\allowbreak{}density} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.1(2) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}2372} \\
+\raggedright\arraybackslash \leandecl{bound\allowbreak{}ed\_\allowbreak{}every\allowbreak{}where\_\allowbreak{}and\_\allowbreak{}clo\allowbreak{}sure\_\allowbreak{}iff} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.1(3) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}2559} \\
+\raggedright\arraybackslash \leandecl{oper\allowbreak{}ator\allowbreak{}Graph\_\allowbreak{}is\allowbreak{}Clo\allowbreak{}sed\_\allowbreak{}iff} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.1(4), (5) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}2797} \\
+\raggedright\arraybackslash \leandecl{oper\allowbreak{}ator\allowbreak{}Ker\allowbreak{}nel\_\allowbreak{}is\allowbreak{}Clo\allowbreak{}sed\_\allowbreak{}iff} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.1(4), (6) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}2811} \\
+\raggedright\arraybackslash \leandecl{sep\_\allowbreak{}and\_\allowbreak{}one\allowbreak{}Sided\_\allowbreak{}is\allowbreak{}Clo\allowbreak{}sed\_\allowbreak{}iff} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.1(5), (7)--(9) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}2833} \\
+\raggedright\arraybackslash \leandecl{con\allowbreak{}vex\allowbreak{}Null\allowbreak{}Seq\_\allowbreak{}clo\allowbreak{}sed\_\allowbreak{}iff} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.2(1)--(4) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}3615} \\
+\raggedright\arraybackslash \leandecl{con\allowbreak{}vex\allowbreak{}Null\allowbreak{}Seq\_\allowbreak{}one\allowbreak{}Sided\_\allowbreak{}is\allowbreak{}Clo\allowbreak{}sed} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.2 (one-sided) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}3874} \\
+\raggedright\arraybackslash \leandecl{power\allowbreak{}Seq\_\allowbreak{}classi\allowbreak{}fication} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.3(1) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}3914} \\
+\raggedright\arraybackslash \leandecl{inv\allowbreak{}Log\allowbreak{}Pow\allowbreak{}Seq\_\allowbreak{}counter\allowbreak{}example} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.3(2) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}4073} \\
+\raggedright\arraybackslash \leandecl{mathoverflow\_\allowbreak{}471\allowbreak{}145} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.3(3) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}4137} \\
+\raggedright\arraybackslash \leandecl{exists\_\allowbreak{}dense\_\allowbreak{}non\allowbreak{}L2\_\allowbreak{}non\allowbreak{}Clo\allowbreak{}sed\_\allowbreak{}ker\allowbreak{}nel} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.4(1) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}6138} \\
+\raggedright\arraybackslash \leandecl{sep\allowbreak{}Split\allowbreak{}Seq\_\allowbreak{}sepa\allowbreak{}rates\_\allowbreak{}sym\_\allowbreak{}and\_\allowbreak{}sep} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.4(2) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}6150} \\
+\raggedright\arraybackslash \leandecl{fejer\allowbreak{}Bounded\allowbreak{}Closure\allowbreak{}Seq\_\allowbreak{}proper\allowbreak{}ties} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.4(3) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}7373} \\
+\raggedright\arraybackslash \leandecl{abs\allowbreak{}Oper\allowbreak{}ator\allowbreak{}Graph\_\allowbreak{}l2\_\allowbreak{}dichot\allowbreak{}omy} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.5(1) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}7386} \\
+\raggedright\arraybackslash \leandecl{norm\allowbreak{}Abs\allowbreak{}Do\allowbreak{}main\_\allowbreak{}dichot\allowbreak{}omy} & \texttt{thm} & \raggedright\arraybackslash Theorem 1.5(2) & \raggedright\arraybackslash \leandecl{Math\allowbreak{}over\allowbreak{}flow471\allowbreak{}145.\allowbreak{}lean\allowbreak{}\#L\allowbreak{}7398} \\
+\end{longtable}
+}
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+N. H. Bingham, C. M. Goldie, and J. L. Teugels, \emph{Regular Variation}, Encyclopedia of Mathematics and its Applications, vol. 27, Cambridge University Press, Cambridge, 1987. \url{https://doi.org/10.1017/CBO9780511721434}
+
+\bibitem{ref2}
+R. Bojanic and E. Seneta, \emph{A unified theory of regularly varying sequences}, Math. Z. \textbf{134} (1973), no. 2, 91--106. \url{https://doi.org/10.1007/BF01214468}
+
+\bibitem{ref3}
+L. Carleson, \emph{On convergence and growth of partial sums of Fourier series}, Acta Math. \textbf{116} (1966), 135--157. \url{https://doi.org/10.1007/BF02392815}
+
+\bibitem{ref4}
+L. Fej\'er, \emph{Lebesguessche Konstanten und divergente Fourierreihen}, J. Reine Angew. Math. \textbf{138} (1910), 22--53. \url{https://doi.org/10.1515/crll.1910.138.22}
+
+\bibitem{ref5}
+H A Helfgott, \emph{When is an unbounded averaging operator on $\mathbb{R}\to \mathbb{R}$ closed?}, MathOverflow question 471145, May 13, 2024. \url{https://mathoverflow.net/questions/471145}
+
+\bibitem{ref6}
+J. Karamata, \emph{Sur un mode de croissance r\'eguli\`ere. Th\'eor\`emes fondamentaux}, Bull. Soc. Math. France \textbf{61} (1933), 55--62. \url{https://doi.org/10.24033/bsmf.1196}
+
+\bibitem{ref7}
+A. Kolmogoroff, \emph{Une s\'erie de Fourier--Lebesgue divergente presque partout}, Fund. Math. \textbf{4} (1923), 324--328. \url{https://doi.org/10.4064/fm-4-1-324-328}
+
+\bibitem{ref8}
+K. Schm\"udgen, \emph{Unbounded Self-Adjoint Operators on Hilbert Space}, Graduate Texts in Mathematics, vol. 265, Springer, Dordrecht, 2012. \url{https://doi.org/10.1007/978-94-007-4753-1}
+
+\bibitem{ref9}
+E. M. Stein, \emph{On limits of sequences of operators}, Ann. of Math. (2) \textbf{74} (1961), no. 1, 140--170. \url{https://doi.org/10.2307/1970308}
+
+\bibitem{ref10}
+S. Tikhonov, \emph{Trigonometric series with general monotone coefficients}, J. Math. Anal. Appl. \textbf{326} (2007), no. 1, 721--735. \url{https://doi.org/10.1016/j.jmaa.2006.02.053}
+
+\bibitem{ref11}
+W. H. Young, \emph{On the Fourier series of bounded functions}, Proc. London Math. Soc. (2) \textbf{12} (1913), no. 1, 41--70. \url{https://doi.org/10.1112/plms/s2-12.1.41}
+
+\bibitem{ref12}
+J. Zak, \emph{Finite translations in solid-state physics}, Phys. Rev. Lett. \textbf{19} (1967), no. 24, 1385--1387. \url{https://doi.org/10.1103/PhysRevLett.19.1385}
+
+\bibitem{ref13}
+A. Zygmund, \emph{Trigonometric Series}, 3rd ed., Cambridge Mathematical Library, Cambridge University Press, Cambridge, 2002. \url{https://doi.org/10.1017/CBO9781316036587}
+
+\end{thebibliography}
+
+\end{document}

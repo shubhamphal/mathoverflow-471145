@@ -1,0 +1,647 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-471145"
+  description: >
+    Complete Lean 4 and Mathlib formalization resolving MathOverflow Question 471145 posed by H A
+    Helfgott (May 13, 2024) on closedness criteria for unbounded two-sided integer-shift averaging
+    operators (A_a f)(x) = sum_{n>=1} a_n f(x + n) + sum_{n>=1} a_n f(x - n) and their kernels on
+    L^2(R), and disproving the implication from closedness of ker(A_a) to closedness of A_a outside
+    l^2. Via unitary Bloch-Floquet-Zak periodization onto [0, 1)^2, we establish exact necessary and
+    sufficient multiplier criteria for domain density, boundedness of A_a and its closure, and
+    closedness of A_a, ker(A_a), the separate-sum operator A_a^sep, ker(A_a^sep), and the one-sided
+    operators A_a^+ and A_a^-; prove a pure coefficient Cesaro-excess criterion for every convex
+    null sequence together with unconditional closedness of A_a^+ and A_a^-; resolve all power
+    sequences a_n = n^{-alpha} (closed for every alpha > 0, unbounded for 0 < alpha <= 1/2) and all
+    logarithmic sequences a_n = (log(n + 2))^{-beta} (beta > 0, outside l^2 with dense domain,
+    closed kernel, and closed A_a^{+/-}, yet non-closed A_a and A_a^sep); and prove four companion
+    separation, bounded closure, and pointwise/norm absolute-domain dichotomy theorems.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "math.FA"
+  msc2020:
+    - "47B38"
+    - "42A20"
+    - "47A05"
+    - "42A32"
+
+sources:
+  - title: "Closedness Criteria and Counterexamples for Unbounded Shift-Averaging Operators on L^2(R)"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_471145.pdf"
+    relationship: "other"
+    note: >
+      Accompanying self-contained 17-page AMS paper (LaTeX source at paper/mathoverflow_471145.tex)
+      establishing exact Bloch-Floquet-Zak maximal-multiplier characterizations of domain density,
+      boundedness, graph closedness, and kernel closedness for symmetric, separate-sum, and
+      one-sided integer-shift averaging operators on L^2(R), the Cesaro-excess coefficient criterion
+      and unconditional one-sided closedness for convex null sequences, power and logarithmic
+      families disproving the kernel-to-graph closedness implication of MathOverflow 471145, three
+      separation and bounded-closure witnesses, and pointwise-absolute and norm-absolute domain
+      dichotomies, aligned 1-to-1 with all 38 public definitions/abbreviations and 16 exported
+      theorems of Mathoverflow471145.lean.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "When is an unbounded averaging operator on R -> R closed?"
+    authors:
+      - "H A Helfgott"
+    type: "web post"
+    location: "https://mathoverflow.net/questions/471145"
+    relationship: "background"
+    note: >
+      MathOverflow Question 471145 (asked May 13, 2024), asking for necessary and sufficient
+      criteria for the unbounded two-sided shift-averaging operator A_a on L^2(R) and its kernel
+      ker(A_a) to be closed when a is outside l^1 or l^2, and whether closedness of ker(A_a) implies
+      closedness of A_a, together with comment discussion on partial-sum and absolute domains and
+      Fourier multipliers by MaoWao, H A Helfgott, Giorgio Metafune, Christian Remling, and Mateusz
+      Wasilewski.
+  - title: "Regular Variation"
+    authors:
+      - "N. H. Bingham"
+      - "C. M. Goldie"
+      - "J. L. Teugels"
+    type: "book"
+    location: "https://doi.org/10.1017/CBO9780511721434"
+    relationship: "background"
+    note: >
+      Encyclopedia of Mathematics and its Applications, vol. 27, Cambridge University Press, 1987;
+      background on Karamata regular and slow variation matching the Cesaro-excess index boundary of
+      Theorem 1.2.
+  - title: "Lebesguessche Konstanten und divergente Fourierreihen"
+    authors:
+      - "L. Fejer"
+    type: "paper"
+    location: "https://doi.org/10.1515/crll.1910.138.22"
+    relationship: "background"
+    note: >
+      Journal fur die reine und angewandte Mathematik 138 (1910), 22-53; classical background on
+      Fejer summation by parts and coupled harmonic trigonometric polynomials.
+  - title: "Unbounded Self-Adjoint Operators on Hilbert Space"
+    authors:
+      - "K. Schmudgen"
+    type: "book"
+    location: "https://doi.org/10.1007/978-94-007-4753-1"
+    relationship: "background"
+    note: >
+      Graduate Texts in Mathematics, vol. 265, Springer, Dordrecht, 2012; background on symmetric,
+      closable, and closed unbounded linear operators on Hilbert spaces.
+  - title: "Finite translations in solid-state physics"
+    authors:
+      - "J. Zak"
+    type: "paper"
+    location: "https://doi.org/10.1103/PhysRevLett.19.1385"
+    relationship: "background"
+    note: >
+      Physical Review Letters 19 (1967), no. 24, 1385-1387; background on unitary periodization of
+      L^2(R) onto [0, 1)^2 diagonalizing integer translations.
+  - title: "Trigonometric Series"
+    authors:
+      - "A. Zygmund"
+    type: "book"
+    location: "https://doi.org/10.1017/CBO9781316036587"
+    relationship: "background"
+    note: >
+      3rd ed., Cambridge Mathematical Library, Cambridge University Press, 2002; classical
+      background on cosine and sine series with convex decreasing coefficients and Fejer kernel
+      bounds.
+
+status:
+  scope: >
+    Complete, self-contained formalization of real L^2(R) integer-shift operators, symmetric,
+    separate-sum, one-sided, pointwise-absolute, and norm-absolute averaging graphs, domains, and
+    kernels, cosine/sine/exponential partial sums and maximal multipliers, maximal local-L^2 limit
+    sets and measurable cosine/exponential symbols, exact Bloch-Floquet-Zak density, symmetry,
+    closability, boundedness, graph-closedness, and kernel-closedness characterizations (Theorem
+    1.1), the sharp Cesaro-excess closedness equivalence and unconditional one-sided closedness for
+    convex null sequences (Theorem 1.2), all power sequences a_n = n^{-alpha} and all logarithmic
+    counterexamples a_n = (log(n + 2))^{-beta} disproving the kernel-to-graph implication of
+    MathOverflow 471145 (Theorem 1.3), explicit dense non-l^2 non-closed-kernel,
+    symmetric-versus-separate separation, and Fejer l^2 \ l^1 bounded-closure non-closed witnesses
+    (Theorem 1.4), and sharp l^2 and l^1 dichotomies for the pointwise-absolute and norm-absolute
+    domains (Theorem 1.5).
+  completeness: "complete"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind proving and verification pipeline"
+      tool_setup: >
+        Gemini system performing proof construction, Lean 4 formalization against Mathlib, kernel
+        and axiom verification, comparator checking, and AMS paper preparation.
+      scope: >
+        Unitary periodization on [0, 1)^2, Banach-Steinhaus and measurable-selection
+        maximal-multiplier criteria for closedness of graphs and kernels, double Abel summation and
+        one-sided cancellation for convex null sequences, power and logarithmic families,
+        non-closed-kernel, symmetric/separate separation, and Fejer polynomial bounded-closure
+        constructions, pointwise-absolute and norm-absolute domain dichotomies, Lean 4 formalization
+        in Mathoverflow471145.lean, and companion paper paper/mathoverflow_471145.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >
+    Verified statement fidelity of all 38 public definitions/abbreviations and all 16 exported
+    theorems against MathOverflow Question 471145 (H A Helfgott) and its domain discussion, checked
+    zero-sorry zero-warning standard-axiom-only compilation under mathlibStandardSet linters without
+    custom option overrides, verified Challenge.lean against Solution.lean with the official Lean
+    comparator, independently checked all 84 four-decimal-place numerical values in Table 1 and all
+    constant bounds, and verified 1-to-1 alignment with paper/mathoverflow_471145.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - "Mathoverflow471145"
+
+alignment:
+  definitions:
+    - source: "Section 1 (Real Hilbert space L^2(R))"
+      lean: "Mathoverflow471145.RealL2"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Real Hilbert space `L^2(R)` equipped with Lebesgue measure.
+    - source: "Section 1 (Integer shift U_k on L^2(R))"
+      lean: "Mathoverflow471145.shiftL2"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Unitary integer translation `(T_k f)(x) = f(x + k)` on `L^2(R)`.
+    - source: "Section 1 (Left partial sum L_N(a) f)"
+      lean: "Mathoverflow471145.leftPartialSum"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Positive-shift `N`-th partial sum `(A_N^+ f)(x) = sum_{n=1}^N a_n f(x + n)` on `L^2(R)`.
+    - source: "Section 1 (Right partial sum R_N(a) f)"
+      lean: "Mathoverflow471145.rightPartialSum"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Negative-shift `N`-th partial sum `(A_N^- f)(x) = sum_{n=1}^N a_n f(x - n)` on `L^2(R)`.
+    - source: "Section 1 (Symmetric partial sum S_N(a) f)"
+      lean: "Mathoverflow471145.partialSum"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Symmetric `N`-th partial sum `(A_N f)(x) = sum_{n=1}^N a_n (f(x + n) + f(x - n))` on
+        `L^2(R)`.
+    - source: "Section 1 (Symmetric graph G(A_a))"
+      lean: "Mathoverflow471145.operatorGraph"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Graph of the symmetric translation-averaging operator `A_a` defined by `L^2(R)` convergence
+        of the symmetric partial sums `partialSum a N f`.
+    - source: "Section 1 (Symmetric domain D(A_a))"
+      lean: "Mathoverflow471145.operatorDomain"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Domain `{f in L^2(R) : exists g in L^2(R), A_N f -> g in L^2(R)}` of `A_a`.
+    - source: "Section 1 (Kernel ker(A_a))"
+      lean: "Mathoverflow471145.operatorKernel"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Kernel `{f in L^2(R) : A_N f -> 0 in L^2(R)}` of `A_a`.
+    - source: "Section 1 (Separate operator graph)"
+      lean: "Mathoverflow471145.sepOperatorGraph"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Graph of the separate two-series averaging operator `A_a^{sep}`, requiring `A_N^+ f` and
+        `A_N^- f` to converge individually in `L^2(R)` and summing their limits.
+    - source: "Section 1 (Separate operator domain)"
+      lean: "Mathoverflow471145.sepOperatorDomain"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Domain of the separate two-series averaging operator `A_a^{sep}`.
+    - source: "Section 1 (Separate operator kernel)"
+      lean: "Mathoverflow471145.sepOperatorKernel"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Kernel of the separate two-series averaging operator `A_a^{sep}`.
+    - source: "Section 1 (Left one-sided graph)"
+      lean: "Mathoverflow471145.leftOperatorGraph"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Graph of the one-sided positive-shift operator `A_a^+ f = lim_{N -> infty} sum_{n=1}^N a_n
+        T_n f`.
+    - source: "Section 1 (Right one-sided graph)"
+      lean: "Mathoverflow471145.rightOperatorGraph"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Graph of the one-sided negative-shift operator `A_a^-` defined by `L^2(R)` limits of
+        `rightPartialSum a N f`.
+    - source: "Section 1 (Pointwise absolute graph)"
+      lean: "Mathoverflow471145.absOperatorGraph"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Graph of the pointwise almost-everywhere absolutely convergent averaging operator
+        `A_a^{abs}`, consisting of pairs `(f, g) in L^2(R) x L^2(R)` such that `sum_{n >= 1} |a_n|
+        (|f(x+n)| + |f(x-n)|) < infty` and `g(x) = sum_{n >= 1} a_n f(x+n) + sum_{n >= 1} a_n
+        f(x-n)` for almost every `x in R`.
+    - source: "Section 1 (Pointwise absolute domain)"
+      lean: "Mathoverflow471145.absOperatorDomain"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Domain of the pointwise almost-everywhere absolutely convergent operator `A_a^{abs}`.
+    - source: "Section 1 (Norm-absolute domain)"
+      lean: "Mathoverflow471145.normAbsDomain"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        `L^2(R)`-norm absolute convergence domain requiring `sum ||a_n T_n f|| < infty` and `sum
+        ||a_n T_{-n} f|| < infty`.
+    - source: "Section 1 (Graph symmetry predicate)"
+      lean: "Mathoverflow471145.IsSymmetricGraph"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Symmetry of a graph `G <= L^2(R) x L^2(R)` with respect to the `L^2(R)` inner product.
+    - source: "Section 1 (Graph closability predicate)"
+      lean: "Mathoverflow471145.IsClosableGraph"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Closability of a linear operator graph `G <= L^2(R) x L^2(R)`: `(0, g) in closure G` implies
+        `g = 0`.
+    - source: "Section 1 (Everywhere-bounded graph)"
+      lean: "Mathoverflow471145.IsBoundedEverywhereGraph"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Everywhere-defined boundedness of an operator graph `G <= L^2(R) x L^2(R)`.
+    - source: "Section 1 (Cosine sum S_N(a,theta))"
+      lean: "Mathoverflow471145.cosinePartialSum"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Trigonometric cosine partial-sum multiplier `S_N(a, theta) = 2 sum_{n=1}^N a_n cos(2pi n
+        theta)`.
+    - source: "Section 1 (Cosine maximal function)"
+      lean: "Mathoverflow471145.cosineMaximal"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Maximal cosine partial-sum multiplier `S_*(a, theta) = sup_{N >= 0} |S_N(a, theta)| in [0,
+        infty]`.
+    - source: "Section 1 (Exponential sum E_N(a,theta))"
+      lean: "Mathoverflow471145.expPartialSum"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        One-sided exponential partial-sum multiplier `E_N(a, theta) = sum_{n=1}^N a_n exp(2pi i n
+        theta)`.
+    - source: "Section 1 (Exponential maximal function)"
+      lean: "Mathoverflow471145.expMaximal"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Maximal one-sided partial-sum multiplier `E_*(a, theta) = sup_{N >= 0} ||E_N(a, theta)|| in
+        [0, infty]`.
+    - source: "Section 1 (Pointwise convergence set)"
+      lean: "Mathoverflow471145.pointwiseConvSet"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Pointwise convergence set `Omega_{pt}(a) = {theta in [0, 1) : lim_{N -> infty} S_N(a, theta)
+        exists in R}`.
+    - source: "Section 1 (Local-L^2 cosine set)"
+      lean: "Mathoverflow471145.IsLocalL2Set"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        A measurable subset `E <= [0, 1)` on which `S_N(a, .)` converges in `L^2(E)` to a real
+        limit.
+    - source: "Section 1 (Maximal local-L^2 symbol)"
+      lean: "Mathoverflow471145.HasLocalL2Symbol"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Maximal local-`L^2` convergence locus `Omega <= [0, 1)` and measurable cosine symbol `s : R
+        -> R` for a real sequence `a`: `Omega` is exhausted by measurable sets `E_k` on which
+        `S_N(a) -> s` in `L^2(E_k)`, and contains every `IsLocalL2Set a F` up to a Lebesgue-null
+        set.
+    - source: "Section 1 (Separate local-L^2 set)"
+      lean: "Mathoverflow471145.IsSepLocalL2Set"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        A measurable subset `E <= [0, 1)` on which `E_N(a, .)` converges in `L^2(E; C)`.
+    - source: "Section 1 (Maximal separate symbol)"
+      lean: "Mathoverflow471145.HasSepLocalL2Symbol"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Maximal local-`L^2` convergence locus `Omega <= [0, 1)` and measurable one-sided symbol `e :
+        R -> C` for `E_N(a, .)`; the induced symmetric symbol on `Omega` is `2 Re e`.
+    - source: "Section 1 (Convex null predicate)"
+      lean: "Mathoverflow471145.IsConvexNullSeq"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Convex nonincreasing null sequence `(a_n)_{n >= 1}`: `a_{n+1} <= a_n`, `Delta^2 a_n = a_n -
+        2 a_{n+1} + a_{n+2} >= 0` for all `n >= 1`, and `lim_{n -> infty} a_n = 0`.
+    - source: "Section 1 (Cesaro excess D_M(a))"
+      lean: "Mathoverflow471145.cesaroExcess"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Discrete Cesaro excess `D_M(a) = sum_{k=1}^M (a_k - a_{M+1})` of a sequence `a`.
+    - source: "Section 1 (Bounded Cesaro ratio)"
+      lean: "Mathoverflow471145.HasBoundedCesaroRatio"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Uniform Karamata-Cesaro ratio bound `sup_{M >= 1} M a_{M+1} / (1 + D_M(a)) < infty`.
+    - source: "Section 1 (Subunit tail ratio)"
+      lean: "Mathoverflow471145.HasSubunitTailRatio"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Eventual strict subunit tail ratio `limsup_{M -> infty} M a_{M+1} / sum_{k=1}^M a_k < 1`.
+    - source: "Section 1 (Power sequence n^{-alpha})"
+      lean: "Mathoverflow471145.powerSeq"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Power-law coefficient sequence `a_n = n^{-alpha}` for `n >= 1` (`a_0 = 0`).
+    - source: "Section 1 (Sequence (log(n+2))^{-beta})"
+      lean: "Mathoverflow471145.invLogPowSeq"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Inverse-logarithmic power sequence `a_n = (log(n + 2))^{-beta}` for `n >= 1` (`a_0 = 0`).
+    - source: "Section 1 (Sequence 1/log(n+2))"
+      lean: "Mathoverflow471145.invLogSeq"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Canonical inverse-logarithmic counterexample sequence `a_n = (log(n + 2))^(-1)` for `n >=
+        1`.
+    - source: "Section 1 (Sequence sin(n)/n)"
+      lean: "Mathoverflow471145.boundedNonL1Seq"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Oscillatory sequence `a_n = sin(n) / n` in `l^2 \ l^1` defining a bounded everywhere-defined
+        averaging operator on `L^2(R)`.
+    - source: "Section 1 (Fej\\'er packet sequence (11))"
+      lean: "Mathoverflow471145.fejerBoundedClosureSeq"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Explicit Fejer-packet sequence in `l^2 \ l^1` whose closure and pointwise-absolute operator
+        are bounded and everywhere defined while its symmetric partial-sum operator is not closed.
+    - source: "Section 1 (Split sequence in Theorem 1.4(2))"
+      lean: "Mathoverflow471145.sepSplitSeq"
+      module: "Mathoverflow471145"
+      kind: "definition"
+      status: "exact"
+      note: >
+        Explicit signed sequence outside `l^2` whose symmetric operator `A_a` is densely defined,
+        unbounded, and closed while its separate two-series operator `A_a^{sep}` is densely defined,
+        has closed kernel, and is not closed.
+  statements:
+    - source: "Theorem 1.1(1)"
+      lean: "Mathoverflow471145.operatorGraph_symmetric_and_closable"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Structural properties of translation-averaging operator graphs for every real sequence `a`:
+        `operatorGraph a` is a real-linear symmetric closable graph containing `sepOperatorGraph a`,
+        the separate and one-sided graphs are closable, and closedness of `operatorGraph a`
+        (respectively `sepOperatorGraph a`) implies closedness of `operatorKernel a` (respectively
+        `sepOperatorKernel a`).
+    - source: "Theorem 1.1(2)"
+      lean: "Mathoverflow471145.localL2Symbol_and_density"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Existence, essential uniqueness, pointwise-convergence and `l^2` inclusion, dense-domain
+        equivalence, and Cantor-Lebesgue zero-domain dichotomy for the maximal local-`L^2` cosine
+        symbol of every real sequence `a`.
+    - source: "Theorem 1.1(3)"
+      lean: "Mathoverflow471145.bounded_everywhere_and_closure_iff"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Sharp characterization of everywhere-defined boundedness of `A_a` versus everywhere-defined
+        boundedness of its closure `closure (operatorGraph a)`, together with genuine unboundedness
+        of every densely defined closed `A_a` for `a not in l^2` and the oscillatory `l^2 \ l^1`
+        bounded witness `boundedNonL1Seq` (`a_n = sin(n) / n`).
+    - source: "Theorem 1.1(4), (5)"
+      lean: "Mathoverflow471145.operatorGraph_isClosed_iff"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Exact maximal-multiplier criterion for closedness of the symmetric averaging operator `A_a`
+        for an arbitrary real sequence `a`: given its maximal local-`L^2` cosine symbol `s` on
+        `Omega`, the graph `operatorGraph a` is closed in `L^2(R) x L^2(R)` if and only if `S_*(a,
+        theta) <= C (1 + |s(theta)|)` for a.e. `theta in Omega`.
+    - source: "Theorem 1.1(4), (6)"
+      lean: "Mathoverflow471145.operatorKernel_isClosed_iff"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Exact maximal-multiplier criterion for closedness of the kernel `operatorKernel a` for an
+        arbitrary real sequence `a`: `operatorKernel a` is closed in `L^2(R)` if and only if the
+        maximal cosine multiplier `S_*(a, .)` is essentially bounded on the zero-locus `{theta in
+        Omega | s(theta) = 0}` of the maximal local-`L^2` cosine symbol.
+    - source: "Theorem 1.1(5), (7)-(9)"
+      lean: "Mathoverflow471145.sep_and_oneSided_isClosed_iff"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Exact maximal-multiplier characterizations for the separate two-series averaging operator
+        `A_a^{sep}`, its kernel `sepOperatorKernel a`, and the one-sided shift operators `A_a^+` and
+        `A_a^-` for every real sequence `a`: in particular, closedness of `sepOperatorGraph a` is
+        governed by the asymmetric ratio `E_*(a, theta) / (1 + |2 Re e(theta)|)` whereas closedness
+        of the one-sided operators `leftOperatorGraph a` and `rightOperatorGraph a` is governed by
+        `E_*(a, theta) / (1 + ||e(theta)||)`.
+    - source: "Theorem 1.2(1)-(4)"
+      lean: "Mathoverflow471145.convexNullSeq_closed_iff"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Complete Karamata-Cesaro classification of closedness for every convex nonincreasing null
+        sequence `a`: both `operatorDomain a` and `sepOperatorDomain a` are dense in `L^2(R)`, both
+        `operatorKernel a` and `sepOperatorKernel a` are unconditionally closed in `L^2(R)`, and
+        `IsClosed (operatorGraph a)` is equivalent to `IsClosed (sepOperatorGraph a)`, to the
+        uniform Cesaro-ratio condition `HasBoundedCesaroRatio a`, and to `Summable (fun n => a (n +
+        1)) or HasSubunitTailRatio a`.
+    - source: "Theorem 1.2 (one-sided)"
+      lean: "Mathoverflow471145.convexNullSeq_oneSided_isClosed"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Universal closedness of the one-sided averaging operators `A_a^+` and `A_a^-` for every
+        convex nonincreasing null sequence `a`: regardless of whether the symmetric operator `A_a`
+        or the separate two-series operator `A_a^{sep}` is closed, the imaginary sine symbol `Im
+        e(theta)` removes the Cesaro-ratio barrier and forces both `leftOperatorGraph a` and
+        `rightOperatorGraph a` to be closed in `L^2(R) x L^2(R)`.
+    - source: "Theorem 1.3(1)"
+      lean: "Mathoverflow471145.powerSeq_classification"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Complete regime classification for the power-law family `powerSeq alpha` (`a_n =
+        n^{-alpha}`, `alpha > 0`): `powerSeq alpha` is a convex null sequence satisfying
+        `HasSubunitTailRatio` for every `alpha > 0`, so all four partial-sum graphs
+        (`operatorGraph`, `sepOperatorGraph`, `leftOperatorGraph`, `rightOperatorGraph`) and both
+        kernels are unconditionally closed and both domains are dense, while `a in l^2` holds iff `1
+        / 2 < alpha` and `operatorGraph` is everywhere-defined and bounded iff `1 < alpha`; in
+        particular, for every `alpha in (0, 1 / 2]`, `powerSeq alpha` gives a densely defined
+        unbounded closed averaging operator outside `l^2`.
+    - source: "Theorem 1.3(2)"
+      lean: "Mathoverflow471145.invLogPowSeq_counterexample"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Inverse-logarithmic counterexample family `invLogPowSeq beta` (`a_n = (log(n + 2))^{-beta}`,
+        `beta > 0`): for every `beta > 0`, `invLogPowSeq beta` is a convex null sequence lying
+        outside both `l^1` and `l^2`, its symmetric and separate-sum domains are dense in `L^2(R)`,
+        both kernels `operatorKernel` and `sepOperatorKernel` are closed in `L^2(R)`, and both
+        one-sided operators `leftOperatorGraph` and `rightOperatorGraph` are closed, yet
+        `HasBoundedCesaroRatio` fails and neither `operatorGraph (invLogPowSeq beta)` nor
+        `sepOperatorGraph (invLogPowSeq beta)` is closed.
+    - source: "Theorem 1.3(3)"
+      lean: "Mathoverflow471145.mathoverflow_471145"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Negative resolution of MathOverflow 471145: there exists a real sequence `a` (specifically
+        `invLogSeq`, `a_n = (log(n + 2))^(-1)` for `n >= 1`) outside `l^2` whose symmetric averaging
+        operator `A_a` on real `L^2(R)` is densely defined and has closed kernel `operatorKernel a`,
+        yet whose graph `operatorGraph a` fails to be closed in `L^2(R) x L^2(R)`.
+    - source: "Theorem 1.4(1)"
+      lean: "Mathoverflow471145.exists_dense_nonL2_nonClosed_kernel"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Existence of a real sequence `a` outside `l^2` whose symmetric averaging operator `A_a` is
+        densely defined in `L^2(R)` while both `operatorKernel a` and `operatorGraph a` fail to be
+        closed, confirming that the closed-kernel hypothesis in MathOverflow 471145 is genuinely
+        nontrivial.
+    - source: "Theorem 1.4(2)"
+      lean: "Mathoverflow471145.sepSplitSeq_separates_sym_and_sep"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        The explicit signed sequence `sepSplitSeq` lies outside `l^2`, has dense symmetric and
+        separate two-series domains `operatorDomain sepSplitSeq` and `sepOperatorDomain
+        sepSplitSeq`, has closed symmetric graph `operatorGraph sepSplitSeq`, closed kernels
+        `operatorKernel sepSplitSeq` and `sepOperatorKernel sepSplitSeq`, and closed one-sided
+        graphs `leftOperatorGraph sepSplitSeq` and `rightOperatorGraph sepSplitSeq`, yet its
+        separate two-series graph `sepOperatorGraph sepSplitSeq` is not closed in `L^2(R) x L^2(R)`.
+    - source: "Theorem 1.4(3)"
+      lean: "Mathoverflow471145.fejerBoundedClosureSeq_properties"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        The explicit Fejer-packet sequence `fejerBoundedClosureSeq` lies in `l^2 \ l^1`, has dense
+        domain `operatorDomain fejerBoundedClosureSeq` with everywhere-defined bounded closure
+        `IsBoundedEverywhereGraph (closure (operatorGraph fejerBoundedClosureSeq))`, yet its
+        symmetric partial-sum graph `operatorGraph fejerBoundedClosureSeq` is not closed (and hence
+        not everywhere-defined bounded).
+    - source: "Theorem 1.5(1)"
+      lean: "Mathoverflow471145.absOperatorGraph_l2_dichotomy"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Complete `l^2` dichotomy for the pointwise almost-everywhere absolutely convergent averaging
+        operator `A_a^{abs}`: whenever `(a_n)_{n >= 1} in l^2`, `absOperatorGraph a` coincides
+        identically with `closure (operatorGraph a)` (and hence is closed and densely defined in
+        `L^2(R)`); conversely, for every nonnegative nonincreasing sequence `(a_n)_{n >= 1}`,
+        `absOperatorGraph a` is closed in `L^2(R) x L^2(R)` if and only if `(a_n)_{n >= 1} in l^2`.
+    - source: "Theorem 1.5(2)"
+      lean: "Mathoverflow471145.normAbsDomain_dichotomy"
+      module: "Mathoverflow471145"
+      kind: "theorem"
+      status: "exact"
+      note: >
+        Sharp `l^1` dichotomy for the `L^2`-norm absolute-convergence domain `normAbsDomain a`: it
+        is dense in `L^2(R)` if and only if `a` belongs to `l^1`, collapsing to `{0}` outside `l^1`
+        and coinciding with all of `L^2(R)` (and lying inside `sepOperatorDomain a` and
+        `operatorDomain a`) whenever `a` belongs to `l^1`.
